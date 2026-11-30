@@ -813,7 +813,8 @@
 
   <!-- Masa: Grimoire'de yazılan oyuncu isimleri, oturma sırasıyla -->
   <div id="tableCard" hidden>
-    <div class="tc-head"><span class="tc-title">Masa</span><span class="tc-hint" id="tcHint">Kendi ismine dokun</span></div>
+    <div class="tc-tabs" id="tcTabs" hidden></div>
+    <div class="tc-head"><span class="tc-title" id="tcTitle">Masa</span><span class="tc-hint" id="tcHint">Kendi ismine dokun</span></div>
     <div class="tc-ring" id="tcRing"></div>
   </div>
 
@@ -1080,43 +1081,53 @@
     }
 
 
-    // ---- Masa: Grimoire'deki oyuncu isimleri (saat yönünde oturma sırası) ----
-    const TABLE_URL = 'https://tavern-quiz-default-rtdb.europe-west1.firebasedatabase.app/publicTable.json';
+    // ---- Masa: Grimoire'den "Masayı siteye gönder" ile gelen oyuncu isimleri (saat yönünde oturma sırası) ----
+    const TABLE_URL = 'https://tavern-quiz-default-rtdb.europe-west1.firebasedatabase.app/publicTables.json';
     const MEEPLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2a3.3 3.3 0 0 1 3.3 3.3c0 .9-.3 1.6-.8 2.2 2.7.5 6.6 1.6 6.6 3.4 0 1.2-1.6 1.6-3.4 1.6-.4 0-.7.3-.6.7l2 7.4c.2.7-.3 1.2-1 1.2h-3.6c-.5 0-.9-.3-1-.7L12 17.7l-1.5 3.6c-.1.4-.5.7-1 .7H5.9c-.7 0-1.2-.5-1-1.2l2-7.4c.1-.4-.2-.7-.6-.7-1.8 0-3.4-.4-3.4-1.6 0-1.8 3.9-2.9 6.6-3.4-.5-.6-.8-1.3-.8-2.2A3.3 3.3 0 0 1 12 2.2z"/></svg>';
-    let tableNames = [];
-    let tableMe = (() => { try { return localStorage.getItem('tg-masa-ben') || ''; } catch (e) { return ''; } })();
+    const lsG = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+    const lsS = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+    const escT = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    let tables = [], tableSig = '';
+    let tableSel = lsG('tg-masa-sec');
     function renderTable() {
-      const card = document.getElementById('tableCard'), ring = document.getElementById('tcRing');
-      const n = tableNames.length;
-      card.hidden = !n || !document.body.classList.contains('has-script');
-      if (!n) return;
-      const mi = tableNames.indexOf(tableMe);
+      const card = document.getElementById('tableCard'), ring = document.getElementById('tcRing'), tabs = document.getElementById('tcTabs');
+      card.hidden = !tables.length || !document.body.classList.contains('has-script');
+      if (!tables.length) return;
+      const t = tables.find(x => x.key === tableSel) || tables[0];
+      tabs.innerHTML = tables.length > 1 ? tables.map(x => `<button class="tc-tab${x === t ? ' on' : ''}" data-k="${escT(x.key)}">${escT(x.name)}</button>`).join('') : '';
+      tabs.hidden = tables.length < 2;
+      document.getElementById('tcTitle').textContent = tables.length > 1 ? 'Masa' : t.name;
+      const names = t.names, n = names.length, me = lsG('tg-masa-ben:' + t.key);
+      const mi = names.indexOf(me);
       document.getElementById('tcHint').textContent = mi < 0 ? 'Kendi ismine dokun' : 'Sen en alttasın · değiştirmek için dokun';
-      // saat yönünde: ekranda açı arttıkça saat yönünde ilerler. Seçilen kişi saat 6'da (90°), seçim yoksa ilk kişi saat 12'de
+      // ekranda açı arttıkça saat yönünde ilerler. Seçilen kişi saat 6'da (90°), seçim yoksa 1. kişi saat 12'de
       const base = mi < 0 ? -90 : 90 - mi * 360 / n;
-      const rx = 41, ry = 39;
-      ring.innerHTML = '<div class="tc-table"></div>' + tableNames.map((nm, i) => {
+      ring.innerHTML = '<div class="tc-table"></div>' + names.map((nm, i) => {
         const a = (base + i * 360 / n) * Math.PI / 180;
-        const x = 50 + Math.cos(a) * rx, y = 50 + Math.sin(a) * ry;
-        return `<button class="tc-p${i === mi ? ' me' : ''}" style="left:${x}%;top:${y}%" data-i="${i}">${MEEPLE}<span>${nm.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])}</span></button>`;
+        return `<button class="tc-p${i === mi ? ' me' : ''}" style="left:${50 + Math.cos(a) * 41}%;top:${50 + Math.sin(a) * 39}%" data-i="${i}">${MEEPLE}<span>${escT(nm)}</span></button>`;
       }).join('');
+      ring.dataset.k = t.key;
     }
     document.addEventListener('click', e => {
+      const tab = e.target.closest('.tc-tab');
+      if (tab) { tableSel = tab.dataset.k; lsS('tg-masa-sec', tableSel); return renderTable(); }
       const b = e.target.closest('.tc-p'); if (!b) return;
-      const nm = tableNames[+b.dataset.i];
-      tableMe = tableMe === nm ? '' : nm;
-      try { localStorage.setItem('tg-masa-ben', tableMe); } catch (err) {}
+      const t = tables.find(x => x.key === b.closest('.tc-ring').dataset.k); if (!t) return;
+      const nm = t.names[+b.dataset.i], k = 'tg-masa-ben:' + t.key;
+      if (nm === '?') return;
+      lsS(k, lsG(k) === nm ? '' : nm);
       renderTable();
     });
     async function loadTable() {
+      let v = null;
       const demo = new URLSearchParams(location.search).get('masaDemo');
-      if (demo) { tableNames = demo.split(','); renderTable(); return; }
-      try {
-        const r = await fetch(TABLE_URL, { cache: 'no-store' });
-        const v = r.ok ? await r.json() : null;
-        const names = (v && Array.isArray(v.names)) ? v.names.filter(Boolean) : [];
-        if (names.join('|') !== tableNames.join('|')) { tableNames = names; renderTable(); }
-      } catch (e) {}
+      if (demo) v = JSON.parse(demo);
+      else try { const r = await fetch(TABLE_URL, { cache: 'no-store' }); v = r.ok ? await r.json() : null; } catch (e) { return; }
+      const now = Date.now();
+      const list = Object.entries(v || {}).map(([key, x]) => ({ key, name: (x && x.name) || key, names: (x && Array.isArray(x.names)) ? x.names : [], ts: (x && x.ts) || 0 }))
+        .filter(x => x.names.length && (demo || now - x.ts < 12 * 3600e3)).sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+      const sig = JSON.stringify(list.map(x => [x.key, x.name, x.names]));
+      if (sig !== tableSig) { tableSig = sig; tables = list; renderTable(); }
     }
     loadTable(); setInterval(loadTable, 15000);
 

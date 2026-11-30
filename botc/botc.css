@@ -159,3 +159,7 @@ header .eyebrow{margin:0;font-weight:700}
 .tc-p span{max-width:100%;font-size:clamp(.62rem,2.6vw,.78rem);font-weight:600;line-height:1.1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tc-p.me svg{fill:var(--r);filter:drop-shadow(0 0 8px rgba(224,74,63,.7))}
 .tc-p.me span{color:#fff;font-weight:800}
+.tc-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tc-tabs[hidden]{display:none}
+.tc-tab{flex:1;min-width:0;padding:7px 10px;border-radius:999px;border:1px solid var(--border-color);background:#0c0808;color:var(--text-muted);font:600 .78rem Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.tc-tab.on{background:rgba(224,74,63,.2);border-color:var(--r);color:#fff}

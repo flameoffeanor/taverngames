@@ -1,11 +1,11 @@
 // Giriş noktası: oturum, veri, dört bölüm (Kurulum, Grimoire, Gece Sırası, Diğer) ve tüm pencereler.
-import { loadData, TEAMS, TEAM_TR, TEAM_PL, DIST, GOOD, remTr, parseScript } from './data.js?v=20261121-1042';
+import { loadData, TEAMS, TEAM_TR, TEAM_PL, DIST, GOOD, remTr, parseScript } from './data.js?v=20261130-2008';
 import { G, $, esc, rich, role, icon, bigTok, commit, emit, save, load, subscribe, undo, canUndo, uid, toast, noteAlert,
-  openModal, closeModal, confirmBox, showFull, scriptIds, boardRoles, inPlay, hooks } from './core.js?v=20261121-1042';
-import { arcText, glyphHTML, initBoard, renderBoard, onTap, addRoleToken, ovalSpots, freeSpot, remSpot, colorOf, clockwise, applyHeight, W, H, impairOf, stepNeed, resetZoom } from './board.js?v=20261121-1042';
+  openModal, closeModal, confirmBox, showFull, scriptIds, boardRoles, inPlay, hooks } from './core.js?v=20261130-2008';
+import { arcText, glyphHTML, initBoard, renderBoard, onTap, addRoleToken, ovalSpots, freeSpot, remSpot, colorOf, clockwise, seatOrder, applyHeight, W, H, impairOf, stepNeed, resetZoom } from './board.js?v=20261130-2008';
 
-import { setChatHook, getChat, chatMe, sendChat, enterRoom, leaveToLocal, listRooms, deleteRoom, resumeSession, stopSync, currentRoom, normRoom } from './sync.js?v=20261121-1042';
-export const VERSION = '20261121-1042';
+import { setChatHook, getChat, chatMe, sendChat, enterRoom, leaveToLocal, listRooms, deleteRoom, resumeSession, stopSync, currentRoom, normRoom, tableKey, publishTable, unpublishTable } from './sync.js?v=20261130-2008';
+export const VERSION = '20261130-2008';
 const show = id => ['boot', 'login', 'app'].forEach(x => { $(x).hidden = x !== id; });
 const RN = id => role(id).name;
 const tokById = id => G.S.tokens.find(t => t.id === id);
@@ -533,6 +533,42 @@ function openSheet() {
 }
 
 // ---- isim girme: saat yönünde sırayla ----
+// ---- Masayı siteye gönder: isimler oturma sırasıyla, onaydan sonra ----
+const lsGet = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+const lsSet = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
+function publishFlow() {
+  const order = seatOrder();
+  if (!order.length) return toast('Tablada oyuncu simgesi yok.');
+  const pubKey = lsGet('tg-pub-key'), pubName = lsGet('tg-pub-name');
+  const names = order.map(t => (t.name || '').trim());
+  const missing = names.filter(n => !n).length;
+  openModal('Masayı siteye gönder', `
+    <p class="muted small">Oyuncular sitede senaryo sayfasında bu sırayı yuvarlak masa olarak görür. 1 numara saat 12'de, sıra saat yönünde.</p>
+    <label class="lbl">Masa adı</label>
+    <input id="pubName" class="big-in" value="${esc(pubName || currentRoom() || 'Masa')}" autocomplete="off" spellcheck="false" maxlength="30">
+    <ol class="pub-list">${order.map((t, i) => `<li${names[i] ? '' : ' class="none"'}>${names[i] ? esc(names[i]) : 'İsimsiz'} <small>${esc(RN(t.role))}</small></li>`).join('')}</ol>
+    ${missing ? `<p class="warn-t">⚠ ${missing} oyuncunun ismi yok. Sitede "?" olarak görünür.</p>` : ''}
+    <div class="row-btns"><button class="btn" id="pubCancel">Vazgeç</button><button class="btn primary" id="pubGo">Gönder</button></div>
+    ${pubKey ? `<button class="btn ghost small warn" id="pubDel">"${esc(pubName)}" masasını siteden kaldır</button>` : ''}
+    <p class="muted small">Karakterler gönderilmez, sadece masa adı ve isimler. Masa 12 saat sonra sitede kendiliğinden görünmez olur.</p>`, () => {
+    $('pubCancel').onclick = closeModal;
+    $('pubGo').onclick = async () => {
+      const name = $('pubName').value.trim() || 'Masa', key = tableKey(name);
+      $('pubGo').disabled = true;
+      try {
+        await publishTable(key, name, names.map(n => n || '?'));
+        if (pubKey && pubKey !== key) unpublishTable(pubKey).catch(() => {});
+        lsSet('tg-pub-key', key); lsSet('tg-pub-name', name);
+        closeModal(); toast(`"${name}" siteye gönderildi.`);
+      } catch (e) { $('pubGo').disabled = false; toast('Gönderilemedi: internet ya da Firebase izni yok.', 3500); }
+    };
+    if ($('pubDel')) $('pubDel').onclick = async () => {
+      try { await unpublishTable(pubKey); lsSet('tg-pub-key', ''); lsSet('tg-pub-name', ''); closeModal(); toast('Masa siteden kaldırıldı.'); }
+      catch (e) { toast('Kaldırılamadı: internet ya da Firebase izni yok.', 3500); }
+    };
+  });
+}
+
 function nameFlow(startId) {
   const order = clockwise();
   if (!order.length) return toast('Tablada karakter simgesi yok.');
@@ -977,6 +1013,7 @@ function wire() {
   $('bSheet').onclick = openSheet;
   $('bNames').onclick = () => nameFlow();
   $('bNames2').onclick = () => nameFlow();
+  $('bPublish').onclick = publishFlow;
   // tabla
   $('wrapLock').onclick = () => { commit(S => { S.board.locked = !S.board.locked; }, true); toast(G.S.board.locked ? 'Karakter simgeleri kilitlendi' : 'Kilit açıldı'); };
   $('wrapUndo').onclick = () => { if (!undo()) toast('Geri alınacak bir şey yok.'); };

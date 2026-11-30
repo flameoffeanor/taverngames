@@ -1,7 +1,7 @@
 // Grimoire tablası: simgelerin çizimi, sürükleme, ızgaraya yapışma, kilit.
 // Konumlar tabla genişliğine oranla saklanır (x, y = merkez / genişlik), böylece ekran boyu değişince düzen korunur.
-import { G, $, esc, role, icon, commit, save, uid, syncNow } from './core.js?v=20261121-1042';
-import { remTr } from './data.js?v=20261121-1042';
+import { G, $, esc, role, icon, commit, save, uid, syncNow } from './core.js?v=20261130-2008';
+import { remTr } from './data.js?v=20261130-2008';
 
 // Simge boyu tabla genişliğine göre ölçeklenir (telefon ≈ 60px, tablet ≈ 90px), ayar kaydırıcısı bunu çarpar
 const base = () => Math.min(92, Math.max(56, W() * 0.16));
@@ -253,6 +253,16 @@ export function clockwise() {
   const w = W(), cy = H() / w / 2;
   const ang = t => { let a = Math.atan2(t.y - cy, t.x - 0.5) + Math.PI / 2; if (a < 0) a += 2 * Math.PI; return a; };
   return G.S.tokens.filter(t => t.kind === 'role' && role(t.role).team !== 'fabled').sort((a, b) => ang(a) - ang(b));
+}
+
+// Siteye gönderilen oturma sırası: masanın ortası tokenların ortası alınır (dikdörtgen/kaymış masada da doğru)
+export function seatOrder() {
+  const ts = G.S.tokens.filter(t => t.kind === 'role' && !t.st && role(t.role).team !== 'fabled');
+  if (!ts.length) return [];
+  const xs = ts.map(t => t.x), ys = ts.map(t => t.y);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const ang = t => { let a = Math.atan2(t.y - cy, t.x - cx) + Math.PI / 2; if (a < 0) a += 2 * Math.PI; return a; };
+  return ts.sort((a, b) => ang(a) - ang(b));
 }
 
 // ---- sürükleme ----
