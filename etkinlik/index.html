@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Şirket ve Grup Etkinlikleri | Tavern Games</title>
+<link rel="icon" type="image/png" href="/favicon.png"><link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="canonical" href="https://taverngames.com.tr/etkinlik/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Tavern Games"><meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Şirket ve Grup Etkinlikleri | Tavern Games">
+<meta property="og:description" content="Ekibiniz için Quiz Night ve After Party, Blood on the Clocktower ve kutu oyunları geceleri. Kadıköy, İstanbul.">
+<meta property="og:url" content="https://taverngames.com.tr/etkinlik/"><meta property="og:image" content="https://taverngames.com.tr/assets/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Tavern Games: şirketler, okullar ve topluluklar için quiz night, after party, Blood on the Clocktower ve kutu oyunları etkinlikleri.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,500;0,700;0,900;1,900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, biraz kurumsal: kısa, heyecanlı, okunaklı
+   IDEA bir oyun destesi: her etkinlik kendi renginde bir oyun kartı
+   PICTURE kapakta yelpaze yapılmış üç etkinlik kartı; her bölümde masanın kendisi (puan tablosu, 3 BotC masası, 4-8-10 kişilik masalar)
+   COLOUR koyu meyhane ahşabı zemin, beyaz yazı; meeple renkleri: mor quiz, kırmızı BotC, sarı kutu oyunları, mavi destek
+   TYPE Rubik 900 başlık + Rubik 400/500 metin
+   LAYOUT masaüstünde her bölüm bir ekran (slayt gibi, ok tuşlarıyla); telefonda alt alta akar */
+:root{color-scheme:dark;--bg:#15100d;--wood:#1f1712;--ink:#fff;--soft:#d9cfc7;--mute:#a99c92;--line:rgba(255,255,255,.14);--quiz:#8b5cf6;--quizbg:#1e1233;--botc:#e0393e;--botcbg:#2a0c10;--box:#f5b82e;--boxbg:#2a1e08;--blue:#3b82f6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,72px)}
+h2{font-size:clamp(32px,4.4vw,52px)}
+h3{font-size:22px;letter-spacing:-.01em}
+p{margin:0}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--soft);max-width:34em}
+.slide{position:relative;padding:clamp(28px,5vw,72px) max(5vw,16px);overflow:hidden}
+.in{max-width:1240px;margin:0 auto;width:100%;position:relative;z-index:1}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:19px;color:#fff;text-decoration:none}
+.brand img{height:34px;width:auto}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots a{width:12px;height:12px;border-radius:50%;background:var(--line);display:block}
+.dots a.on{background:#fff}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 20px;border-radius:999px;background:#fff;color:#15100d;font-weight:700;text-decoration:none;border:0;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:#fff;border:2px solid var(--line)}
+.btn:focus-visible,.dots a:focus-visible{outline:3px solid var(--box);outline-offset:3px}
+/* kapak */
+.cover{background:radial-gradient(120% 90% at 85% 10%,#2c2019 0,var(--bg) 60%)}
+.cover .in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.cover h1 span{display:block}
+.biglogo{display:block;height:clamp(110px,13vw,170px);width:auto;margin-bottom:22px;filter:drop-shadow(0 14px 34px rgba(224,178,90,.2))}
+.cover .lead{margin:20px 0 28px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.fan{position:relative;height:clamp(320px,38vw,460px)}
+.card{position:absolute;left:50%;top:50%;width:clamp(150px,15vw,210px);aspect-ratio:5/7;border-radius:18px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;box-shadow:0 18px 40px rgba(0,0,0,.45);border:3px solid rgba(255,255,255,.9)}
+.card b{font-size:clamp(17px,1.7vw,22px);font-weight:900;line-height:1.1}
+.card small{font-size:13px;opacity:.9}
+.card svg{width:40%;align-self:flex-start;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
+.card b{max-width:64%}
+.c1{background:var(--quiz);transform:translate(-128%,-44%) rotate(-9deg);z-index:1}
+.c2{background:var(--botc);transform:translate(-50%,-54%);z-index:2}
+.c3{background:var(--box);color:#2a1e08;transform:translate(28%,-44%) rotate(9deg);z-index:3}
+.c3 small{opacity:1}
+.float{position:absolute;width:44px;opacity:.5;z-index:0;animation:fl 7s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-14px) rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){.float{animation:none}html{scroll-behavior:auto}}
+/* biz */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:16px;margin-top:36px}
+.stat{background:var(--wood);border:1px solid var(--line);border-radius:18px;padding:22px}
+.stat b{display:block;font-size:clamp(40px,5vw,60px);font-weight:900;line-height:1;white-space:nowrap}
+.stat span{color:var(--soft)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,64px);align-items:center}
+.tag{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:700;font-size:15px;margin-bottom:16px}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.facts span{padding:8px 14px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-weight:500;font-size:16px}
+.steps{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:16px}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
+.steps i{font-style:normal;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:#fff;color:#15100d}
+.steps h3{margin-bottom:4px}
+.steps p{color:var(--soft)}
+/* quiz */
+.quiz{background:var(--quizbg)}
+.quiz .tag{background:var(--quiz)}
+.board{background:#120a22;border:3px solid var(--quiz);border-radius:22px;padding:clamp(18px,2.4vw,28px);box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.board header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.board header b{font-size:22px;font-weight:900}
+.board header span{color:var(--soft);font-size:15px;white-space:nowrap}
+.row{display:grid;grid-template-columns:28px minmax(0,8.5em) minmax(0,1fr) 3em;gap:10px;align-items:center;padding:8px 0}
+.row em{font-style:normal;font-weight:900;color:var(--mute)}
+.row span{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:14px;border-radius:7px;background:rgba(255,255,255,.08)}
+.bar div{height:100%;border-radius:7px;background:var(--quiz)}
+.row:first-of-type .bar div{background:var(--box)}
+.row strong{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.after{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.after span{padding:8px 14px;border-radius:999px;background:rgba(139,92,246,.22);border:1px solid rgba(139,92,246,.6);font-size:15px;font-weight:500}
+/* botc */
+.botc{background:var(--botcbg)}
+.botc .tag{background:var(--botc)}
+.tables{width:100%;height:auto;display:block}
+.tlabels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;color:var(--soft);font-weight:500;margin-top:6px}
+/* kutu */
+.box{background:var(--boxbg)}
+.box .tag{background:var(--box);color:#2a1e08}
+.box .steps i{background:var(--box)}
+/* nasıl */
+.how .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:36px}
+.how article{background:var(--wood);border:1px solid var(--line);border-radius:20px;padding:26px;display:grid;gap:10px;align-content:start}
+.how article svg{width:54px}
+.how article p{color:var(--soft)}
+/* son */
+.end{background:radial-gradient(100% 120% at 50% 100%,#2c2019 0,var(--bg) 65%);text-align:left}
+.end .in{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center}
+.contact{display:grid;gap:12px}
+.contact a{display:flex;justify-content:space-between;flex-wrap:wrap;overflow-wrap:anywhere;gap:4px 12px;align-items:center;padding:18px 22px;border-radius:16px;background:var(--wood);border:1px solid var(--line);color:#fff;text-decoration:none;font-weight:700;font-size:19px}
+.contact a span{color:var(--mute);font-weight:400;font-size:15px}
+.contact a:focus-visible{outline:3px solid var(--box)}
+footer{padding:22px max(5vw,16px);color:var(--mute);font-size:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wordmark{display:none}
+.brand.nologo img{display:none}
+.brand.nologo .wordmark{display:inline}
+/* masaüstü sunum modu: her bölüm bir ekran */
+@media(min-width:900px) and (min-height:620px){
+html{scroll-snap-type:y mandatory;scroll-padding-top:58px}
+.slide{min-height:calc(100svh - 58px);display:grid;align-items:center;scroll-snap-align:start}
+}
+@media(max-width:860px){
+.cover .in,.split,.end .in{grid-template-columns:minmax(0,1fr)}
+.how .cols{grid-template-columns:minmax(0,1fr)}
+.fan{height:340px}
+.box .split>div:first-child{order:2}
+}
+@media(max-width:600px){
+body{font-size:16px}
+.dots{display:none}
+.card{width:118px;padding:10px;border-radius:14px}
+.card b{font-size:15px}
+.fan{height:280px}
+.row{grid-template-columns:22px minmax(0,6.5em) minmax(0,1fr) 2.6em;gap:8px}
+.top .btn{display:none}
+.float{display:none}
+.keys{display:none}
+}
+@media print{
+@page{size:1280px 720px;margin:0}
+html{scroll-snap-type:none}
+body{width:1280px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.top,footer,.float{display:none}
+.keys{display:none}
+.slide{height:720px;min-height:0;display:grid;align-items:center;break-after:page;page-break-after:always}
+.cover .in,.split,.end .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.how .cols{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="mp" viewBox="0 0 100 100"><path d="M50 4c10 0 17 8 17 17 0 6-3 11-7 14l25 8c6 2 10 7 10 12 0 7-5 10-12 10H69l13 23c3 6-1 11-7 11H60L50 81 40 99H25c-6 0-10-5-7-11l13-23H17C10 65 5 62 5 55c0-5 4-10 10-12l25-8c-4-3-7-8-7-14 0-9 7-17 17-17z"/></symbol>
+</svg>
+
+<nav class="top" aria-label="Bölümler">
+<a class="brand" href="/" id="brand"><img src="/assets/logo_beyaz_kenar_yazisiz.webp" alt="Tavern Games ana sayfa" width="555" height="457" onerror="this.parentNode.classList.add('nologo')"><span>Tavern Games</span></a>
+<div class="dots" id="dots"></div>
+</nav>
+
+<main>
+<section class="slide cover" id="kapak" aria-label="Kapak">
+<svg class="float" style="left:4%;top:12%;fill:var(--box)"><use href="#mp"/></svg>
+<svg class="float" style="right:6%;bottom:10%;fill:var(--blue);animation-delay:-2s"><use href="#mp"/></svg>
+<svg class="float" style="left:42%;bottom:6%;fill:var(--quiz);animation-delay:-4s;width:30px"><use href="#mp"/></svg>
+<div class="in">
+<div>
+<img class="biglogo" src="/assets/logo_beyaz_kenar.webp" alt="Tavern Games logosu" width="554" height="696">
+<h1><span>Ekibinizi</span><span>aynı masaya</span><span>toplayan geceler</span></h1>
+<p class="lead" style="margin-bottom:0">Şirketler, okullar ve topluluklar için oyun gecesi kuruyoruz: oyunu seçiyor, kuralları anlatıyor, geceyi baştan sona yönetiyoruz. Size sadece gelmek kalıyor.</p>
+</div>
+<div class="fan" aria-label="Üç etkinlik: Quiz Night ve After Party, Blood on the Clocktower, Kutu Oyunları Gecesi">
+<a class="card c1" href="#quiz" style="text-decoration:none"><small>Etkinlik 1</small><b>Quiz Night + After Party</b><svg style="fill:#fff"><use href="#mp"/></svg></a>
+<a class="card c2" href="#botc" style="text-decoration:none"><small>Etkinlik 2</small><b>Blood on the Clocktower</b><svg style="fill:#fff"><use href="#mp"/></svg></a>
+<a class="card c3" href="#kutu" style="text-decoration:none"><small>Etkinlik 3</small><b>Kutu Oyunları Gecesi</b><svg style="fill:#2a1e08"><use href="#mp"/></svg></a>
+</div>
+</div>
+</section>
+
+<section class="slide" id="biz" aria-label="Biz kimiz">
+<div class="in">
+<h2>Her hafta dört gece oyun masasındayız</h2>
+<p class="lead" style="margin-top:16px">Tavern Games, Kadıköy'de haftalık oyun geceleri düzenleyen bir oyun kulübü. Masaya hiç oyun bilmeden oturanları da birkaç dakikada oyunun içine çekmek bizim işimiz.</p>
+<div class="stats">
+<div class="stat"><b>4 gece</b><span>her hafta Kadıköy'deki pub'larda etkinlik</span></div>
+<div class="stat"><b>100+</b><span>oyunluk kutu oyunu kütüphanesi</span></div>
+<div class="stat"><b>45 kişi</b><span>3 ayrı masada aynı anda Blood on the Clocktower</span></div>
+<div class="stat"><b>0</b><span>deneyim gerekir, kuralları biz anlatırız</span></div>
+</div>
+</div>
+</section>
+
+<section class="slide quiz" id="quiz" aria-label="Quiz Night ve After Party">
+<div class="in split">
+<div>
+<span class="tag">Etkinlik 1</span>
+<h2>Önce beyinler yarışır, sonra pist açılır</h2>
+<ol class="steps">
+<li><i>1</i><div><h3>Quiz Night</h3><p>Takımlar telefondan cevaplar, puan tablosu dev ekranda canlı akar. Sorular ekibinize özel hazırlanabilir.</p></div></li>
+<li><i>2</i><div><h3>Buz kırıcı oyunlar</h3><p>Human Bingo gibi telefondan oynanan kısa oyunlarla herkes birbiriyle tanışır.</p></div></li>
+<li><i>3</i><div><h3>After party</h3><p>Müzik sizin ekibin tarzında: pop, rock, 90'lar, Türkçe hareketli, hangisini isterseniz.</p></div></li>
+</ol>
+</div>
+<div>
+<div class="board" role="img" aria-label="Örnek canlı puan tablosu">
+<header><b>Canlı puan tablosu</b><span>Soru 14 / 20</span></header>
+<div id="rows"></div>
+</div>
+<p class="note">Örnek görünüm; takım adları temsili.</p>
+<div class="after"><span>Human Bingo</span><span>Takım quizi</span><span>Telefondan buz kırıcılar</span><span>İstek müzikler</span></div>
+</div>
+</div>
+</section>
+
+<section class="slide botc" id="botc" aria-label="Blood on the Clocktower">
+<div class="in split">
+<div>
+<span class="tag">Etkinlik 2</span>
+<h2>Blood on the Clocktower: her masada 15 kişilik bir gizem</h2>
+<p class="lead" style="margin-top:18px">Herkesin gizli bir rolü var. Köylüler aralarına saklanan iblisi bulmaya çalışır, iblis ve yandaşları ise yalan söyler, ittifak kurar, şüpheyi başkasına çevirir. Oyundan elenenler bile oy vermeye ve ortalığı karıştırmaya devam eder.</p>
+<div class="facts"><span>15 kişilik masalar</span><span>3 masa aynı anda, 45 kişiye kadar</span><span>Her masada bir anlatıcı</span><span>Deneyim gerekmez</span></div>
+</div>
+<div>
+<svg class="tables" id="botcsvg" viewBox="0 0 600 220" role="img" aria-label="15'er kişilik üç masa, ortada anlatıcı"></svg>
+<div class="tlabels"><span>Masa 1</span><span>Masa 2</span><span>Masa 3</span></div>
+</div>
+</div>
+</section>
+
+<section class="slide box" id="kutu" aria-label="Kutu Oyunları Gecesi">
+<div class="in split">
+<div>
+<svg class="tables" id="boxsvg" viewBox="0 0 600 300" role="img" aria-label="4, 8 ve 10 kişilik oyun masaları"></svg>
+<div class="tlabels"><span>4 kişilik</span><span>8 kişilik</span><span>10 kişilik</span></div>
+</div>
+<div>
+<span class="tag">Etkinlik 3</span>
+<h2>Oyunlar bizden, gelmesi sizden</h2>
+<ol class="steps">
+<li><i>1</i><div><h3>Masaları kurarız</h3><p>Grubunuzun büyüklüğüne göre 4, 8 ya da 10 kişilik masalar.</p></div></li>
+<li><i>2</i><div><h3>Oyunu biz seçeriz</h3><p>100+ oyunluk kütüphanemizde, hızlı parti oyunlarından strateji oyunlarına kadar her masanın enerjisine uygun bir parça var.</p></div></li>
+<li><i>3</i><div><h3>Kuralları biz anlatırız</h3><p>Kimse kitapçık okumaz. Oyun boyunca masaların yanındayız.</p></div></li>
+</ol>
+</div>
+</div>
+</section>
+
+<section class="slide how" id="nasil" aria-label="Nasıl çalışır">
+<div class="in">
+<h2>Etkinliği seç, gerisini biz hallederiz</h2>
+<div class="cols">
+<article><svg style="fill:var(--blue)"><use href="#mp"/></svg><h3>Bize yazın</h3><p>Kişi sayısı, tarih ve mekânı söyleyin. Mekânınız yoksa birlikte buluruz.</p></article>
+<article><svg style="fill:var(--quiz)"><use href="#mp"/></svg><h3>Geceyi birlikte kurgularız</h3><p>Hangi etkinlik, kaç masa, nasıl bir müzik. Gecenin akışını ekibinize göre çıkarırız.</p></article>
+<article><svg style="fill:var(--botc)"><use href="#mp"/></svg><h3>Gerisi bizde</h3><p>Oyunları getirir, kurar, anlatır ve yönetiriz. Siz sadece oynayın.</p></article>
+</div>
+</div>
+</section>
+
+<section class="slide end" id="iletisim" aria-label="İletişim">
+<svg class="float" style="right:8%;top:14%;fill:var(--box)"><use href="#mp"/></svg>
+<div class="in">
+<div>
+<h2>Bir sonraki ekip gecesini konuşalım</h2>
+<p class="lead" style="margin-top:16px">Kalabalığınızı ve tarihinizi yazın, size özel bir gece önerisiyle dönelim.</p>
+</div>
+<div class="contact">
+<a href="https://instagram.com/taverngamesclub">@taverngamesclub <span>Instagram</span></a>
+<a href="tel:+905544849771">0554 484 97 71 <span>Telefon</span></a>
+<a href="mailto:taverngamesclub@gmail.com">taverngamesclub@gmail.com <span>E-posta</span></a>
+<a href="/">taverngames.com.tr <span>Web sitesi</span></a>
+</div>
+</div>
+</section>
+</main>
+<footer><span>Tavern Games, Kadıköy · İstanbul</span><span class="keys">Masaüstünde ok tuşlarıyla slayt slayt ilerleyebilirsiniz.</span></footer>
+
+<script>
+{
+const teams=[["Excel Canavarları",92],["Kahve Molası",84],["Toplantı Kaçakları",71],["Son Dakikacılar",63],["Mailine Bakarım",48]];
+document.getElementById('rows').innerHTML=teams.map((t,i)=>`<div class="row"><em>${i+1}</em><span>${t[0]}</span><div class="bar"><div style="width:${t[1]}%"></div></div><strong>${t[1]*10}</strong></div>`).join('');
+
+const ns='http://www.w3.org/2000/svg';
+let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+const cols=['#8b5cf6','#3b82f6','#f5b82e','#ffffff'];
+function seats(cx,cy,r,n,size,colorFn){let o='';for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n;const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;o+=`<use href="#mp" x="${(x-size/2).toFixed(1)}" y="${(y-size/2).toFixed(1)}" width="${size}" height="${size}" fill="${colorFn(i)}"/>`}return o}
+let b='';
+[100,300,500].forEach((cx,k)=>{
+b+=`<ellipse cx="${cx}" cy="116" rx="62" ry="62" fill="#4a1419" stroke="#e0393e" stroke-width="3"/>`;
+b+=`<rect x="${cx-16}" y="102" width="32" height="26" rx="4" fill="#1a0609" stroke="#e0393e"/><rect x="${cx-12}" y="106" width="24" height="18" rx="2" fill="#e0393e" opacity=".55"/>`;
+b+=seats(cx,116,86,15,20,i=>i===(k*4+3)%15?'#e0393e':'#f3e9e4');
+});
+document.getElementById('botcsvg').innerHTML=b;
+
+const T=[{cx:100,n:4,w:90,h:90},{cx:300,n:8,w:110,h:150},{cx:500,n:10,w:120,h:190}];
+let q='';
+T.forEach(t=>{
+const cy=150,x0=t.cx-t.w/2,y0=cy-t.h/2;
+q+=`<rect x="${x0}" y="${y0}" width="${t.w}" height="${t.h}" rx="14" fill="#5a3d14" stroke="#f5b82e" stroke-width="3"/>`;
+q+=`<rect x="${x0+12}" y="${y0+12}" width="${t.w-24}" height="${t.h-24}" rx="8" fill="#3a280c"/>`;
+for(let c=0;c<3;c++){q+=`<rect x="${t.cx-18+c*12-6}" y="${cy-10+((c%2)*8)}" width="16" height="16" rx="3" fill="${cols[c]}" transform="rotate(${(rnd()*40-20).toFixed(0)} ${t.cx} ${cy})"/>`}
+const per=t.n/2,sz=22;
+for(let i=0;i<per;i++){const y=y0+t.h*(i+.5)/per-sz/2;q+=`<use href="#mp" x="${x0-sz-6}" y="${y.toFixed(1)}" width="${sz}" height="${sz}" fill="${cols[i%4]}"/><use href="#mp" x="${x0+t.w+6}" y="${y.toFixed(1)}" width="${sz}" height="${sz}" fill="${cols[(i+2)%4]}"/>`}
+});
+document.getElementById('boxsvg').innerHTML=q;
+
+const slides=[...document.querySelectorAll('.slide')];
+const dots=document.getElementById('dots');
+dots.innerHTML=slides.map(sl=>`<a href="#${sl.id}" aria-label="${sl.getAttribute('aria-label')}"></a>`).join('');
+const da=[...dots.children];
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const i=slides.indexOf(e.target);da.forEach((d,j)=>d.classList.toggle('on',i===j))}})},{threshold:.55});
+slides.forEach(sl=>io.observe(sl));
+function cur(){let best=0,bd=1e9;slides.forEach((sl,i)=>{const d=Math.abs(sl.getBoundingClientRect().top-60);if(d<bd){bd=d;best=i}});return best}
+addEventListener('keydown',e=>{
+if(e.target.closest('input,textarea'))return;
+const k=e.key;let d=0;
+if(['ArrowDown','ArrowRight','PageDown',' '].includes(k))d=1;
+if(['ArrowUp','ArrowLeft','PageUp'].includes(k))d=-1;
+if(!d)return;e.preventDefault();
+const n=Math.max(0,Math.min(slides.length-1,cur()+d));slides[n].scrollIntoView({behavior:'smooth'});
+});
+}
+</script>
+</body>
+</html>
