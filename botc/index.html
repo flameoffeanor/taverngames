@@ -738,7 +738,7 @@
       font-size: 0.9rem;
     }
   </style>
-  <link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/botc/botc.css?v=20261130b"><script src="/nav.js" defer></script>
+  <link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/botc/botc.css?v=20261130c"><script src="/nav.js" defer></script>
 </head>
 <body>
 
@@ -1103,6 +1103,12 @@
     const lsS = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
     const escT = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     let tables = [], tableSig = '', tablePick = false;
+    // Masa kartına kaydır: üstteki sabit menünün altında, kartın başı görünsün
+    function goTable() {
+      const c = document.getElementById('tableCard'); if (!c || c.hidden) return;
+      const nav = document.querySelector('nav.nav'), off = (nav ? nav.getBoundingClientRect().height : 0) + 10;
+      window.scrollTo({ top: c.getBoundingClientRect().top + window.scrollY - off, behavior: 'smooth' });
+    }
     // Kişi notları: sadece bu telefonda; masa + oyun (gid) + isim başına. Yeni oyun gönderilince boş başlar.
     const noteKey = (t, nm) => 'tg-masa-not:' + t.key + ':' + (t.gid || '') + ':' + nm;
     let noteOpen = null;
@@ -1121,7 +1127,7 @@
       card.hidden = !tables.length;
       const fm = document.getElementById('fabMasa'); if (fm.parentNode !== document.body) document.body.append(fm);
       fm.hidden = !tables.length;
-      if (!card.hidden && location.hash === '#masa' && !renderTable.jumped) { renderTable.jumped = 1; setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300); }
+      if (!card.hidden && location.hash === '#masa' && !renderTable.jumped) { renderTable.jumped = 1; setTimeout(goTable, 300); }
       if (!tables.length) return;
       const t = tables.find(x => x.key === tableSel) || tables[0];
       tabs.innerHTML = tables.length > 1 ? tables.map(x => `<button class="tc-tab${x === t ? ' on' : ''}" data-k="${escT(x.key)}">${escT(x.name)}</button>`).join('') : '';
@@ -1147,7 +1153,7 @@
       ring.dataset.k = t.key;
     }
     document.addEventListener('click', e => {
-      if (e.target.closest('#fabMasa')) { e.preventDefault(); document.getElementById('tableCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+      if (e.target.closest('#fabMasa')) { e.preventDefault(); goTable(); return; }
       const tab = e.target.closest('.tc-tab');
       if (tab) { tableSel = tab.dataset.k; lsS('tg-masa-sec', tableSel); return renderTable(); }
       const b = e.target.closest('.tc-p'); if (!b) return;
