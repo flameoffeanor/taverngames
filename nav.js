@@ -12,3 +12,11 @@ let go=/characters=/.test(location.search)?1:0;
 document.addEventListener('click',e=>{const b=e.target.closest('.btn-script');if(!b)return;document.querySelectorAll('.btn-script').forEach(x=>x.classList.toggle('active',x===b));go=1});
 const c=document.getElementById('content');
 if(c)new MutationObserver(()=>{const t=document.getElementById('distribution-container');if(go&&t&&c.children.length){go=0;setTimeout(()=>t.scrollIntoView({behavior:'smooth',block:'start'}),60)}}).observe(c,{childList:true})})();
+
+// Masa butonu (sol alt): grimoire'den gönderilmiş aktif masa varsa görünür, senaryo sayfasındaki Masa kartına götürür
+(()=>{const b=document.createElement('a');b.className='fab-masa';b.href='/botc/#masa';b.setAttribute('aria-label','Masa');b.hidden=true;
+b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12.5" rx="5.2" ry="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="4" r="1.9"/><circle cx="12" cy="21" r="1.9"/><circle cx="3.6" cy="9" r="1.9"/><circle cx="20.4" cy="9" r="1.9"/><circle cx="3.6" cy="16" r="1.9"/><circle cx="20.4" cy="16" r="1.9"/></svg><span>Masa</span>';
+b.onclick=e=>{const c=document.getElementById('tableCard');if(c&&!c.hidden){e.preventDefault();c.scrollIntoView({behavior:'smooth',block:'start'});}};
+document.body.append(b);
+const chk=()=>fetch('https://tavern-quiz-default-rtdb.europe-west1.firebasedatabase.app/publicTables.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{const now=Date.now();b.hidden=!Object.values(v||{}).some(x=>x&&Array.isArray(x.names)&&x.names.length&&now-(x.ts||0)<12*3600e3)}).catch(()=>{});
+chk();setInterval(chk,60000);})();

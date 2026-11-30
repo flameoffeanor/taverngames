@@ -174,7 +174,6 @@ header .eyebrow{margin:0;font-weight:700}
 .tc-vote.on::after{content:"";width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 5px rgba(255,255,255,.8)}
 .tc-vote:not(.on){opacity:.35}
 .tc-table{display:grid;place-content:center}
-.tc-stats{display:grid;grid-template-columns:auto auto;gap:2px 7px;align-items:baseline;font-family:Inter,sans-serif}
-.tc-stats b{justify-self:end;font-family:'Cinzel',serif;font-size:clamp(.95rem,4.4vw,1.25rem);color:#f2e6d6}
+.tc-stats{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font:500 clamp(.6rem,2.5vw,.74rem) Inter,sans-serif;color:var(--text-muted)}
+.tc-stats b{font-family:'Cinzel',serif;font-size:clamp(.95rem,4.4vw,1.25rem);color:#f2e6d6;margin-right:2px}
 .tc-stats b small{font-size:.65em;color:var(--text-muted)}
-.tc-stats span{font-size:clamp(.6rem,2.5vw,.72rem);color:var(--text-muted)}

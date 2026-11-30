@@ -611,3 +611,13 @@ body.stepping .botbar { display: none; }
 #wrapPub i { position: absolute; right: 1px; bottom: -1px; font-style: normal; font-size: .62rem; font-weight: 800; color: var(--gold2); }
 #wrapPub.busy { opacity: .45; pointer-events: none; }
 .board-wrap.stepping #wrapPub { display: none; }
+
+.board-wrap:not(.full) #wrapUndo { margin-right: auto; }
+.board-wrap.full #wrapUndo { margin-right: 18px; }
+#wrapAuto { width: auto; padding: 0 8px; gap: 5px; display: inline-flex; align-items: center; font-size: .66rem; font-weight: 800; letter-spacing: .06em; color: var(--muted); }
+#wrapAuto b { width: 22px; height: 12px; border-radius: 99px; background: #2a3344; position: relative; transition: background .15s; }
+#wrapAuto b::after { content: ""; position: absolute; left: 2px; top: 2px; width: 8px; height: 8px; border-radius: 50%; background: #8c96a8; transition: left .15s, background .15s; }
+#wrapAuto.on { color: #9fe0a8; border-color: rgba(80, 200, 110, .6); }
+#wrapAuto.on b { background: #2f8a45; }
+#wrapAuto.on b::after { left: 12px; background: #fff; }
+.board-wrap.stepping #wrapAuto { display: none; }

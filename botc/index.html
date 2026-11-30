@@ -1099,7 +1099,8 @@
     let tableSel = lsG('tg-masa-sec');
     function renderTable() {
       const card = document.getElementById('tableCard'), ring = document.getElementById('tcRing'), tabs = document.getElementById('tcTabs');
-      card.hidden = !tables.length || !document.body.classList.contains('has-script');
+      card.hidden = !tables.length;
+      if (!card.hidden && location.hash === '#masa' && !renderTable.jumped) { renderTable.jumped = 1; setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300); }
       if (!tables.length) return;
       const t = tables.find(x => x.key === tableSel) || tables[0];
       tabs.innerHTML = tables.length > 1 ? tables.map(x => `<button class="tc-tab${x === t ? ' on' : ''}" data-k="${escT(x.key)}">${escT(x.name)}</button>`).join('') : '';
@@ -1107,12 +1108,13 @@
       document.getElementById('tcTitle').textContent = tables.length > 1 ? 'Masa' : t.name;
       const names = t.names, n = names.length, me = lsG('tg-masa-ben:' + t.key);
       const mi = names.indexOf(me);
-      document.getElementById('tcHint').textContent = mi < 0 ? 'Kendi ismine dokun' : 'Sen en alttasın · değiştirmek için dokun';
+      const sc = document.getElementById('scriptTitle');
+      document.getElementById('tcHint').textContent = mi < 0 ? 'Kendi ismine dokun' : ((sc && !sc.hidden && sc.textContent) || '');
       // ekranda açı arttıkça saat yönünde ilerler. Seçilen kişi saat 6'da (90°), seçim yoksa 1. kişi saat 12'de
       const base = mi < 0 ? -90 : 90 - mi * 360 / n;
       const dead = i => !!t.dead[i], alive = names.filter((_, i) => !dead(i)).length;
       const votes = names.filter((_, i) => dead(i) && t.vote[i] !== false).length;
-      const stats = t.dead.length ? `<div class="tc-stats"><b>${alive}<small>/${n}</small></b><span>yaşayan</span><b>${Math.ceil(alive / 2)}</b><span>oyla idam</span><b>${votes}</b><span>ölü oyu</span></div>` : '';
+      const stats = t.dead.length ? `<div class="tc-stats"><div><b>${alive}<small>/${n}</small></b> yaşayan</div><div><b>${Math.ceil(alive / 2)}</b> oyla idam</div><div><b>${votes}</b> ölü oyu</div></div>` : '';
       ring.innerHTML = `<div class="tc-table">${stats}</div>` + names.map((nm, i) => {
         const a = (base + i * 360 / n) * Math.PI / 180, d = dead(i);
         const vt = d ? `<i class="tc-vote${t.vote[i] !== false ? ' on' : ''}"></i>` : '';

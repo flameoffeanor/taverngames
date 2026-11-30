@@ -55,7 +55,11 @@ body>.fab.fab.fab{position:fixed;right:16px;bottom:16px;left:auto;width:auto;max
 .fab svg{width:22px;height:22px;fill:currentColor}
 .fab .ig{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%)}
 .fab .wa{background:#25d366}
-@media print{.fab{display:none}}
+body>.fab-masa.fab-masa.fab-masa{position:fixed;left:16px;right:auto;bottom:16px;width:auto;max-width:none;margin:0;box-sizing:border-box;z-index:30;height:44px;padding:0 14px 0 11px;border-radius:999px;display:flex;align-items:center;gap:7px;background:#7a1d17;color:#f6e6d0;font:700 .82rem Inter,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.45);transition:transform .2s}
+body>.fab-masa.fab-masa[hidden]{display:none}
+.fab-masa:hover{transform:scale(1.05)}
+.fab-masa svg{width:22px;height:22px;fill:currentColor}
+@media print{.fab,.fab-masa{display:none}}
 
 /* nav.js gelmeden yerini ayır (düzen kaymasını önler) */
 body{padding-top:63px}body.has-nav{padding-top:0}
