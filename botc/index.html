@@ -811,6 +811,7 @@
   </div>
 
 
+  <a class="fab-masa" id="fabMasa" href="#masa" hidden aria-label="Masa"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12.5" rx="5.2" ry="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="4" r="1.9"/><circle cx="12" cy="21" r="1.9"/><circle cx="3.6" cy="9" r="1.9"/><circle cx="20.4" cy="9" r="1.9"/><circle cx="3.6" cy="16" r="1.9"/><circle cx="20.4" cy="16" r="1.9"/></svg><span>Masa</span></a>
   <!-- Masa: Grimoire'de yazılan oyuncu isimleri, oturma sırasıyla -->
   <div id="tableCard" hidden>
     <div class="tc-tabs" id="tcTabs" hidden></div>
@@ -1100,6 +1101,8 @@
     function renderTable() {
       const card = document.getElementById('tableCard'), ring = document.getElementById('tcRing'), tabs = document.getElementById('tcTabs');
       card.hidden = !tables.length;
+      const fm = document.getElementById('fabMasa'); if (fm.parentNode !== document.body) document.body.append(fm);
+      fm.hidden = !tables.length;
       if (!card.hidden && location.hash === '#masa' && !renderTable.jumped) { renderTable.jumped = 1; setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300); }
       if (!tables.length) return;
       const t = tables.find(x => x.key === tableSel) || tables[0];
@@ -1123,6 +1126,7 @@
       ring.dataset.k = t.key;
     }
     document.addEventListener('click', e => {
+      if (e.target.closest('#fabMasa')) { e.preventDefault(); document.getElementById('tableCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       const tab = e.target.closest('.tc-tab');
       if (tab) { tableSel = tab.dataset.k; lsS('tg-masa-sec', tableSel); return renderTable(); }
       const b = e.target.closest('.tc-p'); if (!b) return;

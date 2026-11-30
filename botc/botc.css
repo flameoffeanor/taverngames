@@ -177,3 +177,6 @@ header .eyebrow{margin:0;font-weight:700}
 .tc-stats{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font:500 clamp(.6rem,2.5vw,.74rem) Inter,sans-serif;color:var(--text-muted)}
 .tc-stats b{font-family:'Cinzel',serif;font-size:clamp(.95rem,4.4vw,1.25rem);color:#f2e6d6;margin-right:2px}
 .tc-stats b small{font-size:.65em;color:var(--text-muted)}
+body>.fab-masa.fab-masa.fab-masa{position:fixed;left:16px;right:auto;bottom:16px;width:auto;max-width:none;margin:0;box-sizing:border-box;z-index:30;height:44px;padding:0 14px 0 11px;border-radius:999px;display:flex;align-items:center;gap:7px;background:#7a1d17;color:#f6e6d0;font:700 .82rem Inter,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.45)}
+body>.fab-masa.fab-masa[hidden],.fab-masa[hidden]{display:none}
+.fab-masa svg{width:22px;height:22px;fill:currentColor}

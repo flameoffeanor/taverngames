@@ -1,11 +1,11 @@
 // Giriş noktası: oturum, veri, dört bölüm (Kurulum, Grimoire, Gece Sırası, Diğer) ve tüm pencereler.
-import { loadData, TEAMS, TEAM_TR, TEAM_PL, DIST, GOOD, remTr, parseScript } from './data.js?v=20261130-2231';
+import { loadData, TEAMS, TEAM_TR, TEAM_PL, DIST, GOOD, remTr, parseScript } from './data.js?v=20261130-2234';
 import { G, $, esc, rich, role, icon, bigTok, commit, emit, save, load, subscribe, undo, canUndo, uid, toast, noteAlert,
-  openModal, closeModal, confirmBox, showFull, scriptIds, boardRoles, inPlay, hooks } from './core.js?v=20261130-2231';
-import { arcText, glyphHTML, initBoard, renderBoard, onTap, addRoleToken, ovalSpots, freeSpot, remSpot, colorOf, clockwise, seatOrder, applyHeight, W, H, impairOf, stepNeed, resetZoom } from './board.js?v=20261130-2231';
+  openModal, closeModal, confirmBox, showFull, scriptIds, boardRoles, inPlay, hooks } from './core.js?v=20261130-2234';
+import { arcText, glyphHTML, initBoard, renderBoard, onTap, addRoleToken, ovalSpots, freeSpot, remSpot, colorOf, clockwise, seatOrder, applyHeight, W, H, impairOf, stepNeed, resetZoom } from './board.js?v=20261130-2234';
 
-import { setChatHook, getChat, chatMe, sendChat, enterRoom, leaveToLocal, listRooms, deleteRoom, resumeSession, stopSync, currentRoom, normRoom, tableKey, publishTable, unpublishTable } from './sync.js?v=20261130-2231';
-export const VERSION = '20261130-2231';
+import { setChatHook, getChat, chatMe, sendChat, enterRoom, leaveToLocal, listRooms, deleteRoom, resumeSession, stopSync, currentRoom, normRoom, tableKey, publishTable, unpublishTable } from './sync.js?v=20261130-2234';
+export const VERSION = '20261130-2234';
 const show = id => ['boot', 'login', 'app'].forEach(x => { $(x).hidden = x !== id; });
 const RN = id => role(id).name;
 const tokById = id => G.S.tokens.find(t => t.id === id);
@@ -1057,7 +1057,11 @@ function wire() {
   $('bTools').onclick = () => commit(S => { S.board.tools = !S.board.tools; }, true);
   $('bHide').onclick = () => commit(S => { S.board.hidden = !S.board.hidden; }, true);
   $('bHeight').onclick = () => commit(S => { S.board.ratio = 0; }, true);
-  $('bClear').onclick = () => confirmBox('Tabladaki tüm simgeler, hatırlatıcılar, isimler, blöfler ve oyun günlüğü silinsin, evre Gece 1\'e dönsün mü? (Senaryo ve ayarlar kalır.)' + (currentRoom() ? ' DİKKAT: ortak oda bağlı, diğer cihazda da silinir.' : ''), 'Temizle', () => {
+  $('bClear').onclick = () => confirmBox('Tabladaki tüm simgeler, hatırlatıcılar, isimler, blöfler ve oyun günlüğü silinsin, evre Gece 1\'e dönsün mü? (Senaryo ve ayarlar kalır.)' + (lsGet('tg-pub-key') ? ' Sitedeki masa da kaldırılır.' : '') + (currentRoom() ? ' DİKKAT: ortak oda bağlı, diğer cihazda da silinir.' : ''), 'Temizle', () => {
+    // Yeni oyun: sitedeki masa da kalkar, OTO kapanır
+    const pk = lsGet('tg-pub-key');
+    if (pk) { unpublishTable(pk).catch(() => {}); lsSet('tg-pub-key', ''); lsSet('tg-pub-name', ''); pubSig = ''; }
+    setAuto(false);
     commit(S => { S.tokens = []; S.fangguDone = false; S.bluffs = [null, null, null]; S.night.done = { first: [], other: [] }; S.phase = { n: 1, day: false }; S.log = []; S.night.tab = 'first'; });
   });
   $('bAddTok').onclick = () => pickRole({ title: 'Simge ekle' }, rid => { commit(() => { addRoleToken(rid); }); closeModal(); });
