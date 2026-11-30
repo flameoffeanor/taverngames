@@ -1,11 +1,11 @@
 // Giriş noktası: oturum, veri, dört bölüm (Kurulum, Grimoire, Gece Sırası, Diğer) ve tüm pencereler.
-import { loadData, TEAMS, TEAM_TR, TEAM_PL, DIST, GOOD, remTr, parseScript } from './data.js?v=20261130-2234';
+import { loadData, TEAMS, TEAM_TR, TEAM_PL, DIST, GOOD, remTr, parseScript } from './data.js?v=20261130-2242';
 import { G, $, esc, rich, role, icon, bigTok, commit, emit, save, load, subscribe, undo, canUndo, uid, toast, noteAlert,
-  openModal, closeModal, confirmBox, showFull, scriptIds, boardRoles, inPlay, hooks } from './core.js?v=20261130-2234';
-import { arcText, glyphHTML, initBoard, renderBoard, onTap, addRoleToken, ovalSpots, freeSpot, remSpot, colorOf, clockwise, seatOrder, applyHeight, W, H, impairOf, stepNeed, resetZoom } from './board.js?v=20261130-2234';
+  openModal, closeModal, confirmBox, showFull, scriptIds, boardRoles, inPlay, hooks } from './core.js?v=20261130-2242';
+import { arcText, glyphHTML, initBoard, renderBoard, onTap, addRoleToken, ovalSpots, freeSpot, remSpot, colorOf, clockwise, seatOrder, applyHeight, W, H, impairOf, stepNeed, resetZoom } from './board.js?v=20261130-2242';
 
-import { setChatHook, getChat, chatMe, sendChat, enterRoom, leaveToLocal, listRooms, deleteRoom, resumeSession, stopSync, currentRoom, normRoom, tableKey, publishTable, unpublishTable } from './sync.js?v=20261130-2234';
-export const VERSION = '20261130-2234';
+import { setChatHook, getChat, chatMe, sendChat, enterRoom, leaveToLocal, listRooms, deleteRoom, resumeSession, stopSync, currentRoom, normRoom, tableKey, publishTable, unpublishTable } from './sync.js?v=20261130-2242';
+export const VERSION = '20261130-2242';
 const show = id => ['boot', 'login', 'app'].forEach(x => { $(x).hidden = x !== id; });
 const RN = id => role(id).name;
 const tokById = id => G.S.tokens.find(t => t.id === id);
@@ -538,6 +538,8 @@ const lsGet = k => { try { return localStorage.getItem(k) || ''; } catch (e) { r
 const lsSet = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
 // Tabla üstündeki buton: daha önce gönderilmiş masayı (isim, sıra, ölüler, ölü oyları) onaysız günceller
 let pubSig = '';
+// Oyun kimliği: yeni oyunda (temizle/kaldır sonrası ilk gönderim) değişir; sitedeki kişi notları buna bağlı
+const pubGid = () => lsGet('tg-pub-gid') || (lsSet('tg-pub-gid', String(Date.now())), lsGet('tg-pub-gid'));
 const pubData = order => [order.map(t => (t.name || '').trim() || '?'), order.map(t => !!t.dead), order.map(t => !t.dead || !t.voteUsed)];
 async function publishQuick(silent = false) {
   const key = lsGet('tg-pub-key'), name = lsGet('tg-pub-name');
@@ -548,7 +550,7 @@ async function publishQuick(silent = false) {
   if (silent && sig === pubSig) return;
   const btn = $('wrapPub'); btn.classList.add('busy');
   try {
-    await publishTable(key, name, ...d); pubSig = sig;
+    await publishTable(key, name, ...d, pubGid()); pubSig = sig;
     if (!silent) toast(`Sitedeki "${name}" masası güncellendi.`);
   } catch (e) { toast('Sitedeki masa güncellenemedi: internet ya da Firebase izni yok.', 3500); }
   btn.classList.remove('busy');
@@ -582,7 +584,8 @@ function publishFlow() {
       $('pubGo').disabled = true;
       try {
         const d = pubData(order);
-        await publishTable(key, name, ...d); pubSig = key + JSON.stringify(d);
+        if (!pubKey) lsSet('tg-pub-gid', String(Date.now()));
+        await publishTable(key, name, ...d, pubGid()); pubSig = key + JSON.stringify(d);
         if (pubKey && pubKey !== key) unpublishTable(pubKey).catch(() => {});
         lsSet('tg-pub-key', key); lsSet('tg-pub-name', name);
         closeModal(); toast(`"${name}" siteye gönderildi.`);

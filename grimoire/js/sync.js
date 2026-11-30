@@ -6,8 +6,8 @@
 // İnternetsiz çalışma: cihaz, girdiği her odanın son halini ve henüz sunucuya ulaştığı onaylanmamış
 // değişiklikleri ("dirty" anahtarlar) localStorage'da tutar. İnternet yokken kayıtlı odalar arasında geçilebilir.
 // Bağlantı gelince: sunucudaki hal alınır, üstüne bu cihazın onaylanmamış değişiklikleri yazılır ve gönderilir.
-import { G, $, emit, hooks, sharedMap, applySharedMap, toast, uid, clearHistory, subscribe } from './core.js?v=20261130-2234';
-import { isDragging } from './board.js?v=20261130-2234';
+import { G, $, emit, hooks, sharedMap, applySharedMap, toast, uid, clearHistory, subscribe } from './core.js?v=20261130-2242';
+import { isDragging } from './board.js?v=20261130-2242';
 
 const SKEY = 'tg-g3-room', LOCAL = 'tg-g3-local', CPRE = 'tg-g3-rc:';
 const CID = uid();
@@ -30,7 +30,7 @@ export const isOnline = () => conn;
 
 // ---- Herkese açık masa (sitedeki senaryo sayfası okur; sadece masa adı ve isimler) ----
 export const tableKey = n => String(n || '').toLocaleLowerCase('tr').replace(/[çğıöşü]/g, c => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' })[c]).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'masa';
-export const publishTable = (key, name, names, dead, vote) => timeout(db().ref('publicTables/' + key).set({ name, names, dead, vote, ts: firebase.database.ServerValue.TIMESTAMP }), 8000);
+export const publishTable = (key, name, names, dead, vote, gid) => timeout(db().ref('publicTables/' + key).set({ name, names, dead, vote, gid: gid || '', ts: firebase.database.ServerValue.TIMESTAMP }), 8000);
 export const unpublishTable = key => timeout(db().ref('publicTables/' + key).remove(), 8000);
 
 // ---- oda önbelleği (localStorage: tg-g3-rc:<oda> = {map, dirty, chat, ts}) ----

@@ -812,11 +812,17 @@
 
 
   <a class="fab-masa" id="fabMasa" href="#masa" hidden aria-label="Masa"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12.5" rx="5.2" ry="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="4" r="1.9"/><circle cx="12" cy="21" r="1.9"/><circle cx="3.6" cy="9" r="1.9"/><circle cx="20.4" cy="9" r="1.9"/><circle cx="3.6" cy="16" r="1.9"/><circle cx="20.4" cy="16" r="1.9"/></svg><span>Masa</span></a>
+  <div class="tc-sheet" id="tcSheet" hidden><div class="tc-sh-card" role="dialog" aria-modal="true" aria-labelledby="tcShName">
+    <div class="tc-sh-head"><b id="tcShName"></b><button type="button" class="tc-sh-x" id="tcShX" aria-label="Kapat">✕</button></div>
+    <textarea id="tcShTxt" rows="5" placeholder="Bu oyuncu hakkında notun… (sadece bu telefonda durur)"></textarea>
+    <div class="tc-sh-foot"><span id="tcShInfo">Kendiliğinden kaydedilir</span><button type="button" class="tc-sh-ok" id="tcShOk">Tamam</button></div>
+  </div></div>
   <!-- Masa: Grimoire'de yazılan oyuncu isimleri, oturma sırasıyla -->
   <div id="tableCard" hidden>
     <div class="tc-tabs" id="tcTabs" hidden></div>
     <div class="tc-head"><span class="tc-title" id="tcTitle">Masa</span><span class="tc-hint" id="tcHint">Kendi ismine dokun</span></div>
     <div class="tc-ring" id="tcRing"></div>
+    <div class="tc-foot" id="tcFoot" hidden><span>Not almak için bir isme dokun</span><button type="button" class="tc-chg" id="tcChg">Yerimi değiştir</button></div>
   </div>
 
   <!-- Oyuncu Not Alma Alanı -->
@@ -1096,7 +1102,19 @@
     const lsG = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
     const lsS = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
     const escT = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-    let tables = [], tableSig = '';
+    let tables = [], tableSig = '', tablePick = false;
+    // Kişi notları: sadece bu telefonda; masa + oyun (gid) + isim başına. Yeni oyun gönderilince boş başlar.
+    const noteKey = (t, nm) => 'tg-masa-not:' + t.key + ':' + (t.gid || '') + ':' + nm;
+    let noteOpen = null;
+    function openNote(t, nm) {
+      noteOpen = { t, nm };
+      document.getElementById('tcShName').textContent = nm;
+      const ta = document.getElementById('tcShTxt'); ta.value = lsG(noteKey(t, nm));
+      document.getElementById('tcSheet').hidden = false; document.body.classList.add('tc-noscroll');
+      setTimeout(() => ta.focus(), 50);
+    }
+    function closeNote() { document.getElementById('tcSheet').hidden = true; document.body.classList.remove('tc-noscroll'); noteOpen = null; renderTable(); }
+    document.addEventListener('input', e => { if (e.target.id === 'tcShTxt' && noteOpen) lsS(noteKey(noteOpen.t, noteOpen.nm), e.target.value.trim() ? e.target.value : ''); });
     let tableSel = lsG('tg-masa-sec');
     function renderTable() {
       const card = document.getElementById('tableCard'), ring = document.getElementById('tcRing'), tabs = document.getElementById('tcTabs');
@@ -1110,9 +1128,11 @@
       tabs.hidden = tables.length < 2;
       document.getElementById('tcTitle').textContent = tables.length > 1 ? 'Masa' : t.name;
       const names = t.names, n = names.length, me = lsG('tg-masa-ben:' + t.key);
-      const mi = names.indexOf(me);
+      const mi = names.indexOf(me), picking = mi < 0 || tablePick;
       const sc = document.getElementById('scriptTitle');
-      document.getElementById('tcHint').textContent = mi < 0 ? 'Kendi ismine dokun' : ((sc && !sc.hidden && sc.textContent) || '');
+      document.getElementById('tcHint').textContent = picking ? 'Kendi ismine dokun' : ((sc && !sc.hidden && sc.textContent) || '');
+      const foot = document.getElementById('tcFoot'); foot.hidden = picking;
+      card.classList.toggle('picking', picking);
       // ekranda açı arttıkça saat yönünde ilerler. Seçilen kişi saat 6'da (90°), seçim yoksa 1. kişi saat 12'de
       const base = mi < 0 ? -90 : 90 - mi * 360 / n;
       const dead = i => !!t.dead[i], alive = names.filter((_, i) => !dead(i)).length;
@@ -1121,7 +1141,8 @@
       ring.innerHTML = `<div class="tc-table">${stats}</div>` + names.map((nm, i) => {
         const a = (base + i * 360 / n) * Math.PI / 180, d = dead(i);
         const vt = d ? `<i class="tc-vote${t.vote[i] !== false ? ' on' : ''}"></i>` : '';
-        return `<button class="tc-p${i === mi ? ' me' : ''}${d ? ' dead' : ''}" style="left:${50 + Math.cos(a) * 41}%;top:${50 + Math.sin(a) * 39}%" data-i="${i}"><span class="tc-fig">${d ? DEAD : MEEPLE}${vt}</span><span class="tc-n">${escT(nm)}</span></button>`;
+        const nt = lsG(noteKey(t, nm)) ? '<i class="tc-note">✎</i>' : '';
+        return `<button class="tc-p${i === mi ? ' me' : ''}${d ? ' dead' : ''}" style="left:${50 + Math.cos(a) * 41}%;top:${50 + Math.sin(a) * 39}%" data-i="${i}"><span class="tc-fig">${d ? DEAD : MEEPLE}${vt}${nt}</span><span class="tc-n">${escT(nm)}</span></button>`;
       }).join('');
       ring.dataset.k = t.key;
     }
@@ -1133,8 +1154,12 @@
       const t = tables.find(x => x.key === b.closest('.tc-ring').dataset.k); if (!t) return;
       const nm = t.names[+b.dataset.i], k = 'tg-masa-ben:' + t.key;
       if (nm === '?') return;
-      lsS(k, lsG(k) === nm ? '' : nm);
-      renderTable();
+      if (tablePick || t.names.indexOf(lsG(k)) < 0) { lsS(k, nm); tablePick = false; return renderTable(); }
+      openNote(t, nm);
+    });
+    document.addEventListener('click', e => {
+      if (e.target.closest('#tcChg')) { tablePick = true; return renderTable(); }
+      if (e.target.closest('#tcShX, #tcShOk') || e.target.id === 'tcSheet') closeNote();
     });
     async function loadTable() {
       let v = null;
@@ -1142,10 +1167,13 @@
       if (demo) v = JSON.parse(demo);
       else try { const r = await fetch(TABLE_URL, { cache: 'no-store' }); v = r.ok ? await r.json() : null; } catch (e) { return; }
       const now = Date.now();
-      const list = Object.entries(v || {}).map(([key, x]) => ({ key, name: (x && x.name) || key, names: (x && Array.isArray(x.names)) ? x.names : [], dead: (x && Array.isArray(x.dead)) ? x.dead : [], vote: (x && Array.isArray(x.vote)) ? x.vote : [], ts: (x && x.ts) || 0 }))
+      const list = Object.entries(v || {}).map(([key, x]) => ({ key, name: (x && x.name) || key, names: (x && Array.isArray(x.names)) ? x.names : [], dead: (x && Array.isArray(x.dead)) ? x.dead : [], vote: (x && Array.isArray(x.vote)) ? x.vote : [], gid: (x && x.gid) || '', ts: (x && x.ts) || 0 }))
         .filter(x => x.names.length && (demo || now - x.ts < 12 * 3600e3)).sort((a, b) => a.name.localeCompare(b.name, 'tr'));
       const sig = JSON.stringify(list.map(x => [x.key, x.name, x.names, x.dead, x.vote]));
-      if (sig !== tableSig) { tableSig = sig; tables = list; renderTable(); }
+      if (sig !== tableSig) {
+        tableSig = sig; tables = list; renderTable();
+        try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i), m = k && k.match(/^tg-masa-not:([^:]*):([^:]*):/); if (m) { const t = list.find(x => x.key === m[1]); if (t && t.gid !== m[2]) localStorage.removeItem(k); } } } catch (e) {}
+      }
     }
     loadTable(); setInterval(loadTable, 15000);
 

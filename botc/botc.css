@@ -180,3 +180,21 @@ header .eyebrow{margin:0;font-weight:700}
 body>.fab-masa.fab-masa.fab-masa{position:fixed;left:16px;right:auto;bottom:16px;width:auto;max-width:none;margin:0;box-sizing:border-box;z-index:30;height:44px;padding:0 14px 0 11px;border-radius:999px;display:flex;align-items:center;gap:7px;background:#7a1d17;color:#f6e6d0;font:700 .82rem Inter,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.45)}
 body>.fab-masa.fab-masa[hidden],.fab-masa[hidden]{display:none}
 .fab-masa svg{width:22px;height:22px;fill:currentColor}
+
+.tc-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:.7rem;color:var(--text-muted)}
+.tc-foot[hidden]{display:none}
+.tc-chg{background:none;border:0;color:var(--text-muted);font:600 .7rem Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 0}
+#tableCard.picking .tc-p:not(.me) .tc-n{color:#f2e6d6}
+#tableCard.picking .tc-ring{outline:1px dashed rgba(224,74,63,.35);outline-offset:-6px;border-radius:50%}
+.tc-note{position:absolute;top:-6px;left:-8px;width:15px;height:15px;border-radius:50%;background:#e7b45a;color:#1a0f08;font:800 .55rem/15px Inter,sans-serif;font-style:normal;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.6)}
+.tc-sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.tc-sheet[hidden]{display:none}
+.tc-sh-card{width:100%;max-width:520px;background:#1a1110;border:1px solid var(--border-color);border-bottom:0;border-radius:16px 16px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.6)}
+.tc-sh-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.tc-sh-head b{font:700 1.05rem 'Cinzel',serif;color:#f2e6d6}
+.tc-sh-x{background:none;border:0;color:var(--text-muted);font-size:1.1rem;cursor:pointer;padding:4px 8px}
+#tcShTxt{width:100%;box-sizing:border-box;background:#0c0808;border:1px solid var(--border-color);border-radius:10px;color:var(--text-main);font:400 16px/1.4 Inter,sans-serif;padding:10px 12px;resize:vertical;outline:none}
+#tcShTxt:focus{border-color:var(--r)}
+.tc-sh-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:.72rem;color:var(--text-muted)}
+.tc-sh-ok{background:var(--r);border:0;color:#fff;font:700 .85rem Inter,sans-serif;border-radius:999px;padding:9px 22px;cursor:pointer}
+body.tc-noscroll{overflow:hidden}
