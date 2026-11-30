@@ -1,11 +1,11 @@
 // Giriş noktası: oturum, veri, dört bölüm (Kurulum, Grimoire, Gece Sırası, Diğer) ve tüm pencereler.
-import { loadData, TEAMS, TEAM_TR, TEAM_PL, DIST, GOOD, remTr, parseScript } from './data.js?v=20261130-2245';
+import { loadData, TEAMS, TEAM_TR, TEAM_PL, DIST, GOOD, remTr, parseScript } from './data.js?v=20261201-0050';
 import { G, $, esc, rich, role, icon, bigTok, commit, emit, save, load, subscribe, undo, canUndo, uid, toast, noteAlert,
-  openModal, closeModal, confirmBox, showFull, scriptIds, boardRoles, inPlay, hooks } from './core.js?v=20261130-2245';
-import { arcText, glyphHTML, initBoard, renderBoard, onTap, addRoleToken, ovalSpots, freeSpot, remSpot, colorOf, clockwise, seatOrder, applyHeight, W, H, impairOf, stepNeed, resetZoom } from './board.js?v=20261130-2245';
+  openModal, closeModal, confirmBox, showFull, scriptIds, boardRoles, inPlay, hooks } from './core.js?v=20261201-0050';
+import { arcText, glyphHTML, initBoard, renderBoard, onTap, addRoleToken, ovalSpots, freeSpot, remSpot, colorOf, clockwise, seatOrder, applyHeight, W, H, impairOf, stepNeed, resetZoom } from './board.js?v=20261201-0050';
 
-import { setChatHook, getChat, chatMe, sendChat, enterRoom, leaveToLocal, listRooms, deleteRoom, resumeSession, stopSync, currentRoom, normRoom, tableKey, publishTable, unpublishTable } from './sync.js?v=20261130-2245';
-export const VERSION = '20261130-2245';
+import { setChatHook, getChat, chatMe, sendChat, enterRoom, leaveToLocal, listRooms, deleteRoom, resumeSession, stopSync, currentRoom, normRoom, tableKey, publishTable, unpublishTable } from './sync.js?v=20261201-0050';
+export const VERSION = '20261201-0050';
 const show = id => ['boot', 'login', 'app'].forEach(x => { $(x).hidden = x !== id; });
 const RN = id => role(id).name;
 const tokById = id => G.S.tokens.find(t => t.id === id);
@@ -540,12 +540,13 @@ const lsSet = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.re
 let pubSig = '';
 // Oyun kimliği: yeni oyunda (temizle/kaldır sonrası ilk gönderim) değişir; sitedeki kişi notları buna bağlı
 const pubGid = () => lsGet('tg-pub-gid') || (lsSet('tg-pub-gid', String(Date.now())), lsGet('tg-pub-gid'));
-const pubData = order => [order.map(t => (t.name || '').trim() || '?'), order.map(t => !!t.dead), order.map(t => !t.dead || !t.voteUsed)];
+const named = () => seatOrder().filter(t => (t.name || '').trim());
+const pubData = order => [order.map(t => t.name.trim()), order.map(t => !!t.dead), order.map(t => !t.dead || !t.voteUsed)];
 async function publishQuick(silent = false) {
   const key = lsGet('tg-pub-key'), name = lsGet('tg-pub-name');
   if (!key) return silent ? null : publishFlow();
-  const order = seatOrder();
-  if (!order.length) return silent ? null : toast('Tablada oyuncu simgesi yok.');
+  const order = named();
+  if (!order.length) return silent ? null : toast('Tabladaki simgelerde isim yok.');
   const d = pubData(order), sig = key + JSON.stringify(d);
   if (silent && sig === pubSig) return;
   const btn = $('wrapPub'); btn.classList.add('busy');
@@ -564,17 +565,16 @@ function setAuto(on) {
 }
 function autoTick() { if (!pubAuto) return; clearTimeout(pubT); pubT = setTimeout(() => publishQuick(true), 1000); }
 function publishFlow() {
-  const order = seatOrder();
-  if (!order.length) return toast('Tablada oyuncu simgesi yok.');
+  const order = named(), missing = seatOrder().length - order.length;
+  if (!order.length) return toast('Tabladaki simgelerde isim yok. Önce isimleri girin.');
   const pubKey = lsGet('tg-pub-key'), pubName = lsGet('tg-pub-name');
-  const names = order.map(t => (t.name || '').trim());
-  const missing = names.filter(n => !n).length;
+  const names = order.map(t => t.name.trim());
   openModal('Masayı siteye gönder', `
     <p class="muted small">Oyuncular sitede senaryo sayfasında bu sırayı yuvarlak masa olarak görür. 1 numara saat 12'de, sıra saat yönünde.</p>
     <label class="lbl">Masa adı</label>
     <input id="pubName" class="big-in" value="${esc(pubName || currentRoom() || 'Masa')}" autocomplete="off" spellcheck="false" maxlength="30">
-    <ol class="pub-list">${order.map((t, i) => `<li${names[i] ? '' : ' class="none"'}>${names[i] ? esc(names[i]) : 'İsimsiz'} <small>${esc(RN(t.role))}</small></li>`).join('')}</ol>
-    ${missing ? `<p class="warn-t">⚠ ${missing} oyuncunun ismi yok. Sitede "?" olarak görünür.</p>` : ''}
+    <ol class="pub-list">${order.map((t, i) => `<li>${esc(names[i])} <small>${esc(RN(t.role))}</small></li>`).join('')}</ol>
+    ${missing ? `<p class="muted small">İsimsiz ${missing} simge masaya eklenmez.</p>` : ''}
     <div class="row-btns"><button class="btn" id="pubCancel">Vazgeç</button><button class="btn primary" id="pubGo">Gönder</button></div>
     ${pubKey ? `<button class="btn ghost small warn" id="pubDel">"${esc(pubName)}" masasını siteden kaldır</button>` : ''}
     <p class="muted small">Karakterler gönderilmez, sadece masa adı ve isimler. Masa 12 saat sonra sitede kendiliğinden görünmez olur.</p>`, () => {
