@@ -53,13 +53,13 @@ p{margin:0}
 .card{position:absolute;left:50%;top:50%;width:clamp(150px,15vw,210px);aspect-ratio:5/7;border-radius:18px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;box-shadow:0 18px 40px rgba(0,0,0,.45);border:3px solid rgba(255,255,255,.9)}
 .card b{font-size:clamp(17px,1.7vw,22px);font-weight:900;line-height:1.1}
 .card small{font-size:13px;opacity:.9}
-.card svg{width:40%;align-self:flex-start;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
+.card svg{width:40%;height:auto;align-self:flex-start;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
 .card b{max-width:64%}
 .c1{background:var(--quiz);transform:translate(-128%,-44%) rotate(-9deg);z-index:1}
 .c2{background:var(--botc);transform:translate(-50%,-54%);z-index:2}
 .c3{background:var(--box);color:#2a1e08;transform:translate(28%,-44%) rotate(9deg);z-index:3}
 .c3 small{opacity:1}
-.float{position:absolute;width:44px;opacity:.5;z-index:0;animation:fl 7s ease-in-out infinite}
+.float{position:absolute;width:44px;height:auto;opacity:.5;z-index:0;animation:fl 7s ease-in-out infinite}
 @keyframes fl{50%{transform:translateY(-14px) rotate(8deg)}}
 @media(prefers-reduced-motion:reduce){.float{animation:none}html{scroll-behavior:auto}}
 /* biz */
@@ -105,13 +105,13 @@ p{margin:0}
 /* nasıl */
 .how .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:36px}
 .how article{background:var(--wood);border:1px solid var(--line);border-radius:20px;padding:26px;display:grid;gap:10px;align-content:start}
-.how article svg{width:54px}
+.how article svg{width:54px;height:54px}
 .how article p{color:var(--soft)}
 /* son */
 .end{background:radial-gradient(100% 120% at 50% 100%,#2c2019 0,var(--bg) 65%);text-align:left}
 .end .in{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center}
 .contact{display:grid;gap:12px}
-.contact a{display:flex;justify-content:space-between;flex-wrap:wrap;overflow-wrap:anywhere;gap:4px 12px;align-items:center;padding:18px 22px;border-radius:16px;background:var(--wood);border:1px solid var(--line);color:#fff;text-decoration:none;font-weight:700;font-size:19px}
+.contact a{display:flex;justify-content:space-between;flex-wrap:wrap;overflow-wrap:break-word;gap:4px 12px;align-items:center;padding:18px 22px;border-radius:16px;background:var(--wood);border:1px solid var(--line);color:#fff;text-decoration:none;font-weight:700;font-size:19px}
 .contact a span{color:var(--mute);font-weight:400;font-size:15px}
 .contact a:focus-visible{outline:3px solid var(--box)}
 footer{padding:22px max(5vw,16px);color:var(--mute);font-size:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -132,9 +132,18 @@ html{scroll-snap-type:y mandatory;scroll-padding-top:58px}
 @media(max-width:600px){
 body{font-size:16px}
 .dots{display:none}
-.card{width:118px;padding:10px;border-radius:14px}
-.card b{font-size:15px}
-.fan{height:280px}
+.fan{width:100%;height:auto;aspect-ratio:1/.6;margin-top:8px}
+.card{width:32.5%;padding:8px 7px;border-radius:12px;border-width:2px}
+.card b{font-size:13px;max-width:none}
+.card small{font-size:11px}
+.c1{transform:translate(-151%,-48%) rotate(-5deg)}
+.c2{transform:translate(-50%,-53%)}
+.c3{transform:translate(51%,-48%) rotate(5deg)}
+h1{font-size:clamp(30px,9.4vw,40px)}
+h2{font-size:clamp(26px,7.6vw,34px)}
+.contact a{font-size:16px;padding:16px 18px}
+.stat b{font-size:40px}
+.how article{padding:20px}
 .row{grid-template-columns:22px minmax(0,6.5em) minmax(0,1fr) 2.6em;gap:8px}
 .top .btn{display:none}
 .float{display:none}
@@ -164,9 +173,9 @@ body{width:1280px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
 <main>
 <section class="slide cover" id="kapak" aria-label="Kapak">
-<svg class="float" style="left:4%;top:12%;fill:var(--box)"><use href="#mp"/></svg>
-<svg class="float" style="right:6%;bottom:10%;fill:var(--blue);animation-delay:-2s"><use href="#mp"/></svg>
-<svg class="float" style="left:42%;bottom:6%;fill:var(--quiz);animation-delay:-4s;width:30px"><use href="#mp"/></svg>
+<svg class="float" viewBox="0 0 100 100" style="left:4%;top:12%;fill:var(--box)"><use href="#mp"/></svg>
+<svg class="float" viewBox="0 0 100 100" style="right:6%;bottom:10%;fill:var(--blue);animation-delay:-2s"><use href="#mp"/></svg>
+<svg class="float" viewBox="0 0 100 100" style="left:42%;bottom:6%;fill:var(--quiz);animation-delay:-4s;width:30px"><use href="#mp"/></svg>
 <div class="in">
 <div>
 <img class="biglogo" src="/assets/logo_beyaz_kenar.webp" alt="Tavern Games logosu" width="554" height="696">
@@ -174,9 +183,9 @@ body{width:1280px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 <p class="lead" style="margin-bottom:0">Şirketler, okullar ve topluluklar için oyun gecesi kuruyoruz: oyunu seçiyor, kuralları anlatıyor, geceyi baştan sona yönetiyoruz. Size sadece gelmek kalıyor.</p>
 </div>
 <div class="fan" aria-label="Üç etkinlik: Quiz Night ve After Party, Blood on the Clocktower, Kutu Oyunları Gecesi">
-<a class="card c1" href="#quiz" style="text-decoration:none"><small>Etkinlik 1</small><b>Quiz Night + After Party</b><svg style="fill:#fff"><use href="#mp"/></svg></a>
-<a class="card c2" href="#botc" style="text-decoration:none"><small>Etkinlik 2</small><b>Blood on the Clocktower</b><svg style="fill:#fff"><use href="#mp"/></svg></a>
-<a class="card c3" href="#kutu" style="text-decoration:none"><small>Etkinlik 3</small><b>Kutu Oyunları Gecesi</b><svg style="fill:#2a1e08"><use href="#mp"/></svg></a>
+<a class="card c1" href="#quiz" style="text-decoration:none"><small>Etkinlik 1</small><b>Quiz Night + After Party</b><svg viewBox="0 0 100 100" style="fill:#fff"><use href="#mp"/></svg></a>
+<a class="card c2" href="#botc" style="text-decoration:none"><small>Etkinlik 2</small><b>Blood on the Clocktower</b><svg viewBox="0 0 100 100" style="fill:#fff"><use href="#mp"/></svg></a>
+<a class="card c3" href="#kutu" style="text-decoration:none"><small>Etkinlik 3</small><b>Kutu Oyunları Gecesi</b><svg viewBox="0 0 100 100" style="fill:#2a1e08"><use href="#mp"/></svg></a>
 </div>
 </div>
 </section>
@@ -253,15 +262,15 @@ body{width:1280px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 <div class="in">
 <h2>Etkinliği seç, gerisini biz hallederiz</h2>
 <div class="cols">
-<article><svg style="fill:var(--blue)"><use href="#mp"/></svg><h3>Bize yazın</h3><p>Kişi sayısı, tarih ve mekânı söyleyin. Mekânınız yoksa birlikte buluruz.</p></article>
-<article><svg style="fill:var(--quiz)"><use href="#mp"/></svg><h3>Geceyi birlikte kurgularız</h3><p>Hangi etkinlik, kaç masa, nasıl bir müzik. Gecenin akışını ekibinize göre çıkarırız.</p></article>
-<article><svg style="fill:var(--botc)"><use href="#mp"/></svg><h3>Gerisi bizde</h3><p>Oyunları getirir, kurar, anlatır ve yönetiriz. Siz sadece oynayın.</p></article>
+<article><svg viewBox="0 0 100 100" style="fill:var(--blue)"><use href="#mp"/></svg><h3>Bize yazın</h3><p>Kişi sayısı, tarih ve mekânı söyleyin. Mekânınız yoksa birlikte buluruz.</p></article>
+<article><svg viewBox="0 0 100 100" style="fill:var(--quiz)"><use href="#mp"/></svg><h3>Geceyi birlikte kurgularız</h3><p>Hangi etkinlik, kaç masa, nasıl bir müzik. Gecenin akışını ekibinize göre çıkarırız.</p></article>
+<article><svg viewBox="0 0 100 100" style="fill:var(--botc)"><use href="#mp"/></svg><h3>Gerisi bizde</h3><p>Oyunları getirir, kurar, anlatır ve yönetiriz. Siz sadece oynayın.</p></article>
 </div>
 </div>
 </section>
 
 <section class="slide end" id="iletisim" aria-label="İletişim">
-<svg class="float" style="right:8%;top:14%;fill:var(--box)"><use href="#mp"/></svg>
+<svg class="float" viewBox="0 0 100 100" style="right:8%;top:14%;fill:var(--box)"><use href="#mp"/></svg>
 <div class="in">
 <div>
 <h2>Bir sonraki ekip gecesini konuşalım</h2>
@@ -270,7 +279,7 @@ body{width:1280px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 <div class="contact">
 <a href="https://instagram.com/taverngamesclub">@taverngamesclub <span>Instagram</span></a>
 <a href="tel:+905544849771">0554 484 97 71 <span>Telefon</span></a>
-<a href="mailto:taverngamesclub@gmail.com">taverngamesclub@gmail.com <span>E-posta</span></a>
+<a href="mailto:taverngamesclub@gmail.com">taverngamesclub<wbr>@gmail.com <span>E-posta</span></a>
 <a href="/">taverngames.com.tr <span>Web sitesi</span></a>
 </div>
 </div>
