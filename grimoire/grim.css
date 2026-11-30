@@ -605,3 +605,9 @@ body.stepping .botbar { display: none; }
 #mBody .lbl { display: block; margin: 8px 0 4px; }
 #mBody #pubName { width: 100%; box-sizing: border-box; }
 #pubDel { width: 100%; margin-top: 10px; }
+
+#wrapPub { position: relative; }
+#wrapPub svg { width: 17px; height: 17px; fill: currentColor; }
+#wrapPub i { position: absolute; right: 1px; bottom: -1px; font-style: normal; font-size: .62rem; font-weight: 800; color: var(--gold2); }
+#wrapPub.busy { opacity: .45; pointer-events: none; }
+.board-wrap.stepping #wrapPub { display: none; }
