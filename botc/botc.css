@@ -186,7 +186,7 @@ body>.fab-masa.fab-masa[hidden],.fab-masa[hidden]{display:none}
 .tc-chg{background:none;border:0;color:var(--text-muted);font:600 .7rem Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 0}
 #tableCard.picking .tc-p:not(.me) .tc-n{color:#f2e6d6}
 #tableCard.picking .tc-ring{outline:1px dashed rgba(224,74,63,.35);outline-offset:-6px;border-radius:50%}
-.tc-note{position:absolute;top:-6px;left:-8px;width:15px;height:15px;border-radius:50%;background:#e7b45a;color:#1a0f08;font:800 .55rem/15px Inter,sans-serif;font-style:normal;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.6)}
+.tc-note{font-style:normal;font-weight:400;font-size:.85em;color:#b9a27a;opacity:.75;margin-left:3px}
 .tc-sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 .tc-sheet[hidden]{display:none}
 .tc-sh-card{width:100%;max-width:520px;background:#1a1110;border:1px solid var(--border-color);border-bottom:0;border-radius:16px 16px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.6)}

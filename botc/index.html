@@ -1141,8 +1141,8 @@
       ring.innerHTML = `<div class="tc-table">${stats}</div>` + names.map((nm, i) => {
         const a = (base + i * 360 / n) * Math.PI / 180, d = dead(i);
         const vt = d ? `<i class="tc-vote${t.vote[i] !== false ? ' on' : ''}"></i>` : '';
-        const nt = lsG(noteKey(t, nm)) ? '<i class="tc-note">✎</i>' : '';
-        return `<button class="tc-p${i === mi ? ' me' : ''}${d ? ' dead' : ''}" style="left:${50 + Math.cos(a) * 41}%;top:${50 + Math.sin(a) * 39}%" data-i="${i}"><span class="tc-fig">${d ? DEAD : MEEPLE}${vt}${nt}</span><span class="tc-n">${escT(nm)}</span></button>`;
+        const nt = lsG(noteKey(t, nm)) ? '<i class="tc-note" aria-label="not var">✎</i>' : '';
+        return `<button class="tc-p${i === mi ? ' me' : ''}${d ? ' dead' : ''}" style="left:${50 + Math.cos(a) * 41}%;top:${50 + Math.sin(a) * 39}%" data-i="${i}"><span class="tc-fig">${d ? DEAD : MEEPLE}${vt}</span><span class="tc-n">${escT(nm)}${nt}</span></button>`;
       }).join('');
       ring.dataset.k = t.key;
     }
