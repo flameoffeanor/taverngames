@@ -738,7 +738,7 @@
       font-size: 0.9rem;
     }
   </style>
-  <link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/botc/botc.css?v=20261201f"><script src="/nav.js" defer></script>
+  <link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/botc/botc.css?v=20261201h"><script src="/nav.js?v=20261201" defer></script>
 </head>
 <body>
 
@@ -1231,8 +1231,12 @@
       el.hidden = !name;
     }
 
+    function setNavH() { const n = document.querySelector('nav.nav'); if (n) document.documentElement.style.setProperty('--nav-h', n.getBoundingClientRect().height + 'px'); }
+    window.addEventListener('resize', setNavH); window.addEventListener('load', setNavH);
     function loadAndRender(charIds) {
+      setNavH();
       document.body.classList.add('has-script'); renderTable();
+      window.scrollTo({ top: 0, behavior: 'instant' });
       {const sc = document.getElementById('searchContainer'), ct = document.getElementById('content');
        if (sc && ct && sc.parentNode === ct) ct.parentNode.insertBefore(sc, ct);}
       const inputSec = document.getElementById('inputSection');

@@ -11,4 +11,4 @@ if(s){const t=document.createElement('button'),a='＋ Kendi script’ini yapış
 let go=/characters=/.test(location.search)?1:0;
 document.addEventListener('click',e=>{const b=e.target.closest('.btn-script');if(!b)return;document.querySelectorAll('.btn-script').forEach(x=>x.classList.toggle('active',x===b));go=1});
 const c=document.getElementById('content');
-if(c)new MutationObserver(()=>{const t=document.getElementById('distribution-container');if(go&&t&&c.children.length){go=0;setTimeout(()=>t.scrollIntoView({behavior:'smooth',block:'start'}),60)}}).observe(c,{childList:true})})();
+if(c)new MutationObserver(()=>{const t=document.getElementById('distribution-container');if(go&&t&&c.children.length){go=0;setTimeout(()=>window.scrollTo({top:0,behavior:'instant'}),60)}}).observe(c,{childList:true})})();
