@@ -172,7 +172,6 @@ header .eyebrow{margin:0;font-weight:700}
 .tc-p:not([class*=' c-']) .dead-m .body{fill:#7d7268;filter:none}
 .dead-m .blood{fill:#b3121c;stroke:#2a0306;stroke-width:.45;paint-order:stroke}
 .tc-p.c-evil .dead-m .blood{fill:#5a0309;stroke:#ff8a80;stroke-width:.35}
-.dead-m .pool{fill:#7a0a10;opacity:.85}
 .tc-p.dead .tc-n{color:#9a8f86;text-decoration:line-through;text-decoration-color:rgba(179,18,28,.7)}
 .tc-vote{position:absolute;top:-6px;right:-4px;width:13px;height:13px;border-radius:50%;border:1.5px solid #cfc3b2;box-sizing:border-box;display:grid;place-items:center}
 .tc-vote.on::after{content:"";width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 5px rgba(255,255,255,.8)}
