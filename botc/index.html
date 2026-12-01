@@ -738,7 +738,7 @@
       font-size: 0.9rem;
     }
   </style>
-  <link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/botc/botc.css?v=20261201b"><script src="/nav.js" defer></script>
+  <link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/botc/botc.css?v=20261201c"><script src="/nav.js" defer></script>
 </head>
 <body>
 
@@ -1159,7 +1159,7 @@
         const vt = d ? `<i class="tc-vote${t.vote[i] !== false ? ' on' : ''}"></i>` : '';
         const nt = lsG(noteKey(t, nm)) ? '<i class="tc-note" aria-label="not var">✎</i>' : '';
         const col = lsG(colorKey(t, nm));
-        return `<button class="tc-p${i === mi ? ' me' : ''}${d ? ' dead' : ''}${COLORS.includes(col) ? ' c-' + col : ''}" style="left:${50 + Math.cos(a) * 41}%;top:${50 + Math.sin(a) * 39}%" data-i="${i}"><span class="tc-fig">${d ? DEAD : MEEPLE}${vt}</span><span class="tc-n">${escT(nm)}${nt}</span></button>`;
+        return `<button class="tc-p${i === mi ? ' me' : ''}${d ? ' dead' : ''}${COLORS.includes(col) ? ' c-' + col : ''}" style="left:${50 + Math.cos(a) * 41}%;top:${50 + Math.sin(a) * 39}%" data-i="${i}"><span class="tc-fig">${d ? DEAD : MEEPLE}</span><span class="tc-n">${vt}${escT(nm)}${nt}</span></button>`;
       }).join('');
       ring.dataset.k = t.key;
     }

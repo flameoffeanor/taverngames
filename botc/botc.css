@@ -173,8 +173,8 @@ header .eyebrow{margin:0;font-weight:700}
 .dead-m .blood{fill:#b3121c;stroke:#2a0306;stroke-width:.45;paint-order:stroke}
 .tc-p.c-evil .dead-m .blood{fill:#5a0309;stroke:#ff8a80;stroke-width:.35}
 .tc-p.dead .tc-n{color:#9a8f86;text-decoration:line-through;text-decoration-color:rgba(179,18,28,.7)}
-.tc-vote{position:absolute;top:-6px;right:-4px;width:13px;height:13px;border-radius:50%;border:1.5px solid #cfc3b2;box-sizing:border-box;display:grid;place-items:center}
-.tc-vote.on::after{content:"";width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 5px rgba(255,255,255,.8)}
+.tc-vote{display:inline-grid;place-items:center;vertical-align:-1px;width:10px;height:10px;margin-right:3px;border-radius:50%;border:1.5px solid #cfc3b2;box-sizing:border-box}
+.tc-vote.on::after{content:"";width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 5px rgba(255,255,255,.8)}
 .tc-vote:not(.on){opacity:.35}
 .tc-table{display:grid;place-content:center}
 .tc-stats{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font:500 clamp(.6rem,2.5vw,.74rem) Inter,sans-serif;color:var(--text-muted)}
