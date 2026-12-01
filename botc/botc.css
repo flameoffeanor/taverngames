@@ -160,9 +160,9 @@ header .eyebrow{margin:0;font-weight:700}
 .tc-p.c-good{--mc:#3f8fe0}.tc-p.c-evil{--mc:#d6342b}.tc-p.c-out{--mc:#3fae5a}.tc-p.c-trav{--mc:#e98a2b}
 .tc-p svg{width:clamp(22px,7.5vw,32px);height:auto;fill:var(--mc);filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
 .tc-n{max-width:100%;font-size:clamp(.62rem,2.6vw,.78rem);font-weight:600;line-height:1.1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tc-p.me .tc-fig::before{content:"";position:absolute;left:50%;bottom:-3px;width:140%;height:10px;transform:translateX(-50%);border-radius:50%;border:2px solid #f0c75e;box-shadow:0 0 10px rgba(240,199,94,.55);box-sizing:border-box}
+.tc-p.me .tc-fig::before{content:"";position:absolute;left:50%;bottom:-2px;width:100%;height:7px;transform:translateX(-50%);border-radius:50%;border:1.5px solid #f0c75e;box-shadow:0 0 6px rgba(240,199,94,.5);box-sizing:border-box}
 .tc-p.me .tc-fig{z-index:0}.tc-p.me .tc-fig>svg{position:relative}
-.tc-p.me .tc-n{color:#f0c75e;font-weight:800;margin-top:5px}
+.tc-p.me .tc-n{color:#f0c75e;font-weight:800;margin-top:3px}
 .tc-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 .tc-tabs[hidden]{display:none}
 .tc-tab{flex:1;min-width:0;padding:7px 10px;border-radius:999px;border:1px solid var(--border-color);background:#0c0808;color:var(--text-muted);font:600 .78rem Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
