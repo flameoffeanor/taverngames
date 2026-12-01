@@ -738,7 +738,7 @@
       font-size: 0.9rem;
     }
   </style>
-  <link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/botc/botc.css?v=20261130c"><script src="/nav.js" defer></script>
+  <link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/botc/botc.css?v=20261201"><script src="/nav.js" defer></script>
 </head>
 <body>
 
@@ -814,6 +814,13 @@
   <a class="fab-masa" id="fabMasa" href="#masa" hidden aria-label="Masa"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12.5" rx="5.2" ry="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="4" r="1.9"/><circle cx="12" cy="21" r="1.9"/><circle cx="3.6" cy="9" r="1.9"/><circle cx="20.4" cy="9" r="1.9"/><circle cx="3.6" cy="16" r="1.9"/><circle cx="20.4" cy="16" r="1.9"/></svg><span>Masa</span></a>
   <div class="tc-sheet" id="tcSheet" hidden><div class="tc-sh-card" role="dialog" aria-modal="true" aria-labelledby="tcShName">
     <div class="tc-sh-head"><b id="tcShName"></b><button type="button" class="tc-sh-x" id="tcShX" aria-label="Kapat">✕</button></div>
+    <div class="tc-colors" id="tcColors" role="radiogroup" aria-label="Meeple rengi">
+      <button type="button" data-c="" aria-label="Renksiz"><i class="sw c-none"></i><span>Yok</span></button>
+      <button type="button" data-c="good" aria-label="İyi"><i class="sw c-good"></i><span>İyi</span></button>
+      <button type="button" data-c="evil" aria-label="Kötü"><i class="sw c-evil"></i><span>Kötü</span></button>
+      <button type="button" data-c="out" aria-label="Yabancı"><i class="sw c-out"></i><span>Yabancı</span></button>
+      <button type="button" data-c="trav" aria-label="Gezgin"><i class="sw c-trav"></i><span>Gezgin</span></button>
+    </div>
     <textarea id="tcShTxt" rows="5" placeholder="Bu oyuncu hakkında notun… (sadece bu telefonda durur)"></textarea>
     <div class="tc-sh-foot"><span id="tcShInfo">Kendiliğinden kaydedilir</span><button type="button" class="tc-sh-ok" id="tcShOk">Tamam</button></div>
   </div></div>
@@ -1111,11 +1118,15 @@
     }
     // Kişi notları: sadece bu telefonda; masa + oyun (gid) + isim başına. Yeni oyun gönderilince boş başlar.
     const noteKey = (t, nm) => 'tg-masa-not:' + t.key + ':' + (t.gid || '') + ':' + nm;
+    const colorKey = (t, nm) => 'tg-masa-renk:' + t.key + ':' + (t.gid || '') + ':' + nm;
+    const COLORS = ['good', 'evil', 'out', 'trav'];
+    function paintColors(c) { document.querySelectorAll('#tcColors button').forEach(b => b.classList.toggle('on', b.dataset.c === c)); }
     let noteOpen = null;
     function openNote(t, nm) {
       noteOpen = { t, nm };
       document.getElementById('tcShName').textContent = nm;
       const ta = document.getElementById('tcShTxt'); ta.value = lsG(noteKey(t, nm));
+      paintColors(lsG(colorKey(t, nm)));
       document.getElementById('tcSheet').hidden = false; document.body.classList.add('tc-noscroll');
       setTimeout(() => ta.focus(), 50);
     }
@@ -1148,7 +1159,8 @@
         const a = (base + i * 360 / n) * Math.PI / 180, d = dead(i);
         const vt = d ? `<i class="tc-vote${t.vote[i] !== false ? ' on' : ''}"></i>` : '';
         const nt = lsG(noteKey(t, nm)) ? '<i class="tc-note" aria-label="not var">✎</i>' : '';
-        return `<button class="tc-p${i === mi ? ' me' : ''}${d ? ' dead' : ''}" style="left:${50 + Math.cos(a) * 41}%;top:${50 + Math.sin(a) * 39}%" data-i="${i}"><span class="tc-fig">${d ? DEAD : MEEPLE}${vt}</span><span class="tc-n">${escT(nm)}${nt}</span></button>`;
+        const col = lsG(colorKey(t, nm));
+        return `<button class="tc-p${i === mi ? ' me' : ''}${d ? ' dead' : ''}${COLORS.includes(col) ? ' c-' + col : ''}" style="left:${50 + Math.cos(a) * 41}%;top:${50 + Math.sin(a) * 39}%" data-i="${i}"><span class="tc-fig">${d ? DEAD : MEEPLE}${vt}</span><span class="tc-n">${escT(nm)}${nt}</span></button>`;
       }).join('');
       ring.dataset.k = t.key;
     }
@@ -1165,6 +1177,8 @@
     });
     document.addEventListener('click', e => {
       if (e.target.closest('#tcChg')) { tablePick = true; return renderTable(); }
+      const cb = e.target.closest('#tcColors button');
+      if (cb && noteOpen) { lsS(colorKey(noteOpen.t, noteOpen.nm), cb.dataset.c); paintColors(cb.dataset.c); renderTable(); return; }
       if (e.target.closest('#tcShX, #tcShOk') || e.target.id === 'tcSheet') closeNote();
     });
     async function loadTable() {
@@ -1178,7 +1192,7 @@
       const sig = JSON.stringify(list.map(x => [x.key, x.name, x.names, x.dead, x.vote]));
       if (sig !== tableSig) {
         tableSig = sig; tables = list; renderTable();
-        try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i), m = k && k.match(/^tg-masa-not:([^:]*):([^:]*):/); if (m) { const t = list.find(x => x.key === m[1]); if (t && t.gid !== m[2]) localStorage.removeItem(k); } } } catch (e) {}
+        try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i), m = k && k.match(/^tg-masa-(?:not|renk):([^:]*):([^:]*):/); if (m) { const t = list.find(x => x.key === m[1]); if (t && t.gid !== m[2]) localStorage.removeItem(k); } } } catch (e) {}
       }
     }
     loadTable(); setInterval(loadTable, 15000);
