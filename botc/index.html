@@ -1273,7 +1273,11 @@
 
       const filteredRoles = allRolesData.filter(r => r.id && cleanSelectedIds.includes(cleanId(r.id)));
 
-      const reminders = allRolesData.filter(r => r.team && cleanId(r.team).includes('hatirlat'));
+      // Hatırlatma kartı sadece senaryodaki rollerde o kelime geçiyorsa gösterilir (ör. "Takıntılı", "Sarhoş/Zehirli")
+      const scriptText = filteredRoles.map(r => (r.name || '') + ' ' + (r.ability || '')).join(' ').toLocaleLowerCase('tr');
+      const remStems = rem => String(rem.name || '').split('/').map(w => w.trim().toLocaleLowerCase('tr').slice(0, 6)).filter(w => w.length >= 4);
+      const reminders = allRolesData.filter(r => r.team && cleanId(r.team).includes('hatirlat'))
+        .filter(r => { const st = remStems(r); return !st.length || st.some(w => scriptText.includes(w)); });
 
       const container = document.getElementById('content');
       let html = '';
@@ -1416,7 +1420,7 @@
        if (sc && firstTeam) container.insertBefore(sc, firstTeam);}
       
       document.getElementById('distribution-container').style.display = 'block';
-      document.getElementById('notesSection').style.display = 'block';
+      
       document.getElementById('searchContainer').style.display = 'block';
       document.getElementById('qrcode-container').style.display = 'block';
       generateQRCode();
