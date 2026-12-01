@@ -167,7 +167,7 @@ header .eyebrow{margin:0;font-weight:700}
 .tc-tabs[hidden]{display:none}
 .tc-tab{flex:1;min-width:0;padding:7px 10px;border-radius:999px;border:1px solid var(--border-color);background:#0c0808;color:var(--text-muted);font:600 .78rem Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .tc-tab.on{background:rgba(224,74,63,.2);border-color:var(--r);color:#fff}
-.tc-p.dead svg.dead-m{width:clamp(40px,12.5vw,54px);filter:drop-shadow(0 2px 2px rgba(0,0,0,.7))}
+.tc-p.dead svg.dead-m{width:clamp(30px,10.4vw,44px);filter:drop-shadow(0 2px 2px rgba(0,0,0,.7))}
 .dead-m .body{fill:var(--mc);filter:saturate(.85) brightness(.8)}
 .tc-p:not([class*=' c-']) .dead-m .body{fill:#7d7268;filter:none}
 .dead-m .blood{fill:#b3121c;stroke:#2a0306;stroke-width:.45;paint-order:stroke}
