@@ -207,3 +207,5 @@ body.tc-noscroll{overflow:hidden}
 .tc-colors button.on{border-color:#f0c75e;color:#f2e6d6;background:#221812}
 .tc-colors .sw{width:18px;height:18px;border-radius:50%;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
 .sw.c-none{background:#d8c6a6}.sw.c-good{background:#3f8fe0}.sw.c-evil{background:#d6342b}.sw.c-out{background:#3fae5a}.sw.c-trav{background:#e98a2b}
+.tc-p.dead .tc-fig{opacity:.55}
+.tc-p.dead .tc-n{opacity:.8}
