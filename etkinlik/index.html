@@ -21,7 +21,7 @@
    COLOUR koyu meyhane ahşabı zemin, beyaz yazı; meeple renkleri: mor quiz, kırmızı BotC, sarı kutu oyunları, mavi destek
    TYPE Rubik 900 başlık + Rubik 400/500 metin
    LAYOUT masaüstünde her bölüm bir ekran (slayt gibi, ok tuşlarıyla); telefonda alt alta akar */
-:root{color-scheme:dark;--kutu:#3d9be0;--kutubg:#0b1a2e;--bg:#15100d;--wood:#1f1712;--ink:#fff;--soft:#d9cfc7;--mute:#a99c92;--line:rgba(255,255,255,.14);--quiz:#8b5cf6;--quizbg:#1e1233;--botc:#e0393e;--botcbg:#2a0c10;--box:#f5b82e;--boxbg:#2a1e08;--blue:#3b82f6}
+:root{color-scheme:dark;--kutu:#3d9be0;--kutubg:#0b1a2e;--bg:#15100d;--wood:#1f1712;--ink:#fff;--soft:#d9cfc7;--mute:#a99c92;--line:rgba(255,255,255,.14);--quiz:#a77bd6;--quizbg:#1e1233;--botc:#e04a3f;--botcbg:#2a0c10;--box:#f5b82e;--boxbg:#2a1e08;--blue:#3b82f6}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
@@ -78,7 +78,7 @@ p{margin:0}
 .steps p{color:var(--soft)}
 /* quiz */
 .quiz{background:var(--quizbg)}
-.quiz .tag{background:var(--quiz)}
+.quiz .tag{background:var(--quiz);color:#1e1233}
 .board{background:#120a22;border:3px solid var(--quiz);border-radius:22px;padding:clamp(18px,2.4vw,28px);box-shadow:0 24px 60px rgba(0,0,0,.4)}
 .board header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:18px;flex-wrap:wrap}
 .board header b{font-size:22px;font-weight:900}
@@ -92,7 +92,7 @@ p{margin:0}
 .row strong{text-align:right;font-variant-numeric:tabular-nums}
 .note{font-size:13px;color:var(--mute);margin-top:12px}
 .after{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
-.after span{padding:8px 14px;border-radius:999px;background:rgba(139,92,246,.22);border:1px solid rgba(139,92,246,.6);font-size:15px;font-weight:500}
+.after span{padding:8px 14px;border-radius:999px;background:rgba(167,123,214,.22);border:1px solid rgba(167,123,214,.6);font-size:15px;font-weight:500}
 /* botc */
 .botc{background:var(--botcbg)}
 .botc .tag{background:var(--botc)}
@@ -294,13 +294,13 @@ document.getElementById('rows').innerHTML=teams.map((t,i)=>`<div class="row"><em
 
 const ns='http://www.w3.org/2000/svg';
 let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
-const cols=['#8b5cf6','#f5b82e','#e0393e','#ffffff'];
+const cols=['#a77bd6','#f5b82e','#e04a3f','#ffffff'];
 function seats(cx,cy,r,n,size,colorFn){let o='';for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n;const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;o+=`<use href="#mp" x="${(x-size/2).toFixed(1)}" y="${(y-size/2).toFixed(1)}" width="${size}" height="${size}" fill="${colorFn(i)}"/>`}return o}
 let b='';
 [100,300,500].forEach((cx,k)=>{
-b+=`<ellipse cx="${cx}" cy="116" rx="62" ry="62" fill="#4a1419" stroke="#e0393e" stroke-width="3"/>`;
-b+=`<rect x="${cx-16}" y="102" width="32" height="26" rx="4" fill="#1a0609" stroke="#e0393e"/><rect x="${cx-12}" y="106" width="24" height="18" rx="2" fill="#e0393e" opacity=".55"/>`;
-b+=seats(cx,116,86,15,20,i=>i===(k*4+3)%15?'#e0393e':'#f3e9e4');
+b+=`<ellipse cx="${cx}" cy="116" rx="62" ry="62" fill="#4a1419" stroke="#e04a3f" stroke-width="3"/>`;
+b+=`<rect x="${cx-16}" y="102" width="32" height="26" rx="4" fill="#1a0609" stroke="#e04a3f"/><rect x="${cx-12}" y="106" width="24" height="18" rx="2" fill="#e04a3f" opacity=".55"/>`;
+b+=seats(cx,116,86,15,20,i=>i===(k*4+3)%15?'#e04a3f':'#f3e9e4');
 });
 document.getElementById('botcsvg').innerHTML=b;
 
