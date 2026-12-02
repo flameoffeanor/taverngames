@@ -89,4 +89,4 @@ main section{margin-top:30px}.hero+section{margin-top:6px}
 @media(max-width:560px){.fab a{width:40px;height:40px}.fab svg{width:20px;height:20px}body>.fab.fab.fab{right:12px;bottom:12px;gap:8px}footer{padding-bottom:96px}}
 /* mobil hero: logo yukarı, başlıkla arası açık; meeple'lar daha canlı */
 .fl{animation-duration:3.2s}
-@media(max-width:560px){.hero{padding-top:6px}.hero .logo.intro{margin-top:-18px}.hero h1{margin-top:22px}}
+@media(max-width:560px){.hero{padding-top:6px}.hero .logo.intro{margin-top:-18px}.hero h1{margin-top:34px}}
