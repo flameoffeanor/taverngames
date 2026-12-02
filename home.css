@@ -55,3 +55,35 @@ footer{margin-top:40px}
 @media(max-width:560px){.hero .logo.intro{width:min(84vw,330px)}}
 /* "Blood on the Clocktower" başlıkta hep tek satır: dar ekranda yazı küçülür */
 .hero h1 .one{white-space:nowrap;display:inline-block;font-size:min(1em,5.3vw)}
+
+/* ===== Cila (Aralık 2026) ===== */
+/* bölümler arası nefes */
+main section{margin-top:30px}.hero+section{margin-top:6px}
+.hero .lead{font-size:1.05rem;line-height:1.55}
+.cta{margin-top:24px}
+.cta .btn{min-width:11.5em;text-align:center}
+@media(max-width:480px){.cta{flex-wrap:nowrap}.cta .btn{min-width:0;flex:1 1 0;padding:13px 10px}}
+/* menü: masaüstünde biraz daha okunur */
+@media(min-width:761px){.links a{font-size:.86rem;font-weight:600}}
+/* etkinlik satırı: mobilde de tek satır, buton küçük */
+.ev{padding:12px 14px 12px 12px;gap:12px}
+.ev h3{line-height:1.3}
+@media(max-width:480px){.ev{flex-wrap:nowrap}.ev .buy{width:auto;padding:8px 12px;font-size:.78rem}.ev .dt{flex-basis:48px}.ev h3{font-size:.9rem}.ev p{font-size:.78rem}}
+/* kartlar: başlık satırı üstte, metin tam genişlik, program altta */
+.grid{align-items:stretch}
+.tile{flex-direction:column;align-items:stretch;gap:10px;padding:18px 20px 20px}
+.tile .th{display:flex;align-items:center;gap:12px}
+.tile .th img{width:40px}
+.tile .th h3{flex:1;font-size:1.1rem;line-height:1.25}
+.tile .go{margin-left:0;font-size:1.15rem;opacity:.85}
+.tile p{margin-top:0;font-size:.9rem;line-height:1.55;color:#bcae9c}
+.tile:hover .th img{transform:rotate(-10deg) scale(1.1)}
+.when{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px;position:relative;z-index:1}
+.when li{font-size:.76rem;font-weight:600;padding:5px 10px;border-radius:999px;color:var(--cream);background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 40%,transparent)}
+.t-kutu .covers{margin-top:2px}
+.t-kutu>div{flex:none}
+/* kapanış */
+.about p{line-height:1.6}
+.about .soc{justify-content:flex-start;margin-top:16px}
+/* yüzen butonlar mobilde küçük, alt bilgiyi örtmesin */
+@media(max-width:560px){.fab a{width:40px;height:40px}.fab svg{width:20px;height:20px}body>.fab.fab.fab{right:12px;bottom:12px;gap:8px}footer{padding-bottom:96px}}
