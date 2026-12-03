@@ -738,7 +738,7 @@
       font-size: 0.9rem;
     }
   </style>
-  <link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/botc/botc.css?v=20261201h"><script src="/nav.js?v=20261201" defer></script>
+  <link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/botc/botc.css?v=20261203"><script src="/nav.js?v=20261201" defer></script>
 </head>
 <body>
 
@@ -816,9 +816,10 @@
     <div class="tc-sh-head"><b id="tcShName"></b><button type="button" class="tc-sh-x" id="tcShX" aria-label="Kapat">✕</button></div>
     <div class="tc-colors" id="tcColors" role="radiogroup" aria-label="Meeple rengi">
       <button type="button" data-c="" aria-label="Renksiz"><i class="sw c-none"></i><span>Yok</span></button>
-      <button type="button" data-c="good" aria-label="İyi"><i class="sw c-good"></i><span>İyi</span></button>
-      <button type="button" data-c="evil" aria-label="Kötü"><i class="sw c-evil"></i><span>Kötü</span></button>
+      <button type="button" data-c="good" aria-label="Kasabalı"><i class="sw c-good"></i><span>Kasabalı</span></button>
       <button type="button" data-c="out" aria-label="Yabancı"><i class="sw c-out"></i><span>Yabancı</span></button>
+      <button type="button" data-c="min" aria-label="Minyon"><i class="sw c-min"></i><span>Minyon</span></button>
+      <button type="button" data-c="evil" aria-label="İblis"><i class="sw c-evil"></i><span>İblis</span></button>
       <button type="button" data-c="trav" aria-label="Gezgin"><i class="sw c-trav"></i><span>Gezgin</span></button>
     </div>
     <textarea id="tcShTxt" rows="5" placeholder="Bu oyuncu hakkında notun… (sadece bu telefonda durur)"></textarea>
@@ -1118,7 +1119,7 @@
     // Kişi notları: sadece bu telefonda; masa + oyun (gid) + isim başına. Yeni oyun gönderilince boş başlar.
     const noteKey = (t, nm) => 'tg-masa-not:' + t.key + ':' + (t.gid || '') + ':' + nm;
     const colorKey = (t, nm) => 'tg-masa-renk:' + t.key + ':' + (t.gid || '') + ':' + nm;
-    const COLORS = ['good', 'evil', 'out', 'trav'];
+    const COLORS = ['good', 'out', 'min', 'evil', 'trav'];
     function paintColors(c) { document.querySelectorAll('#tcColors button').forEach(b => b.classList.toggle('on', b.dataset.c === c)); }
     let noteOpen = null;
     function openNote(t, nm) {
