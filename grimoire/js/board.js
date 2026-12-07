@@ -1,7 +1,7 @@
 // Grimoire tablası: simgelerin çizimi, sürükleme, ızgaraya yapışma, kilit.
 // Konumlar tabla genişliğine oranla saklanır (x, y = merkez / genişlik), böylece ekran boyu değişince düzen korunur.
-import { G, $, esc, role, icon, commit, save, uid, syncNow } from './core.js?v=20261207-2234';
-import { remTr } from './data.js?v=20261207-2234';
+import { G, $, esc, role, icon, commit, save, uid, syncNow } from './core.js?v=20261207-2248';
+import { remTr } from './data.js?v=20261207-2248';
 
 // Simge boyu tabla genişliğine göre ölçeklenir (telefon ≈ 60px, tablet ≈ 90px), ayar kaydırıcısı bunu çarpar
 // Token boyu tabla genişliğine oranlı: telefonda ve tablette dizilim aynı görünür
@@ -264,6 +264,63 @@ export function seatOrder() {
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
   const ang = t => { let a = Math.atan2(t.y - cy, t.x - cx) + Math.PI / 2; if (a < 0) a += 2 * Math.PI; return a; };
   return ts.sort((a, b) => ang(a) - ang(b));
+}
+
+// ---- Masa düzeni: oturma sırasına göre yuvarlak ya da dikdörtgen diz ----
+// Konumlar tabla genişliğine oranlı hesaplanır (her cihazda aynı). Kenarda hatırlatıcılar için boş şerit kalır.
+export function layoutGeo(n, mode, sides) {
+  const sw = 0.16 * G.S.board.roleScale;            // token çapı / tabla genişliği
+  const band = 0.68 * 0.16 * G.S.board.remScale;    // hatırlatıcı şeridi
+  const m = sw / 2 + band, step = sw + 0.06;          // kenara uzaklık, iki token arası en az (isim etiketi payı)
+  let r = G.S.board.ratio || defaultRatio();
+  if (mode === 'rect') {
+    const v = Math.max(sides.r, sides.l);
+    r = Math.max(r, v * step + 2 * m);
+  } else {
+    r = Math.max(r, (n * step) / Math.PI + 2 * m);     // yaklaşık çevre ihtiyacı
+  }
+  return { m, step, r, sw };
+}
+export function layoutSpots(n, mode, sides) {
+  const { m, r } = layoutGeo(n, mode, sides);
+  if (mode !== 'rect') {
+    const rx = 0.5 - m, ry = r / 2 - m;
+    return { r, spots: Array.from({ length: n }, (_, i) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / n; return [0.5 + Math.cos(a) * rx, r / 2 + Math.sin(a) * ry]; }) };
+  }
+  const L = 1 - 2 * m, V = r - 2 * m, out = [];
+  for (let i = 0; i < sides.t; i++) out.push([m + (i + 0.5) * L / sides.t, m]);              // üst: soldan sağa
+  for (let i = 0; i < sides.r; i++) out.push([1 - m, m + (i + 0.5) * V / sides.r]);          // sağ: yukarıdan aşağı
+  for (let i = 0; i < sides.b; i++) out.push([1 - m - (i + 0.5) * L / sides.b, r - m]);      // alt: sağdan sola
+  for (let i = 0; i < sides.l; i++) out.push([m, r - m - (i + 0.5) * V / sides.l]);          // sol: aşağıdan yukarı
+  return { r, spots: out };
+}
+// Oyuncuları sırayı bozmadan yerlerine taşır; en az kayma olacak başlangıcı seçer. Bağlı hatırlatıcılar da taşınır.
+export function applyLayout(S, mode, sides) {
+  const order = seatOrder(), n = order.length;
+  if (!n) return false;
+  const { r, spots } = layoutSpots(n, mode, sides);
+  let best = 0, bc = Infinity;
+  for (let k = 0; k < n; k++) {
+    let c = 0; for (let i = 0; i < n; i++) { const t = order[(i + k) % n], [x, y] = spots[i]; c += (t.x - x) ** 2 + (t.y - y) ** 2; }
+    if (c < bc) { bc = c; best = k; }
+  }
+  if ((S.board.ratio || defaultRatio()) < r) S.board.ratio = Math.round(r * 1000) / 1000;
+  const byId = Object.fromEntries(S.tokens.map(t => [t.id, t]));
+  for (let i = 0; i < n; i++) {
+    const t = byId[order[(i + best) % n].id], [x, y] = spots[i], dx = x - t.x, dy = y - t.y;
+    t.x = x; t.y = y;
+    for (const rm of S.tokens) if (rm.kind === 'rem' && rm.owner === t.id) { rm.x += dx; rm.y += dy; }
+  }
+  // Efsaneviler ve yönetici rolü: masanın içine, üst kenarın biraz altına yan yana
+  const { m: mm, step } = layoutGeo(n, mode, sides);
+  const extra = S.tokens.filter(t => t.kind === 'role' && (t.st || role(t.role).team === 'fabled'));
+  extra.forEach((t, i) => {
+    const x = 0.5 + (i - (extra.length - 1) / 2) * step, y = mm + step * 1.15, dx = x - t.x, dy = y - t.y;
+    t.x = x; t.y = y;
+    for (const rm of S.tokens) if (rm.kind === 'rem' && rm.owner === t.id) { rm.x += dx; rm.y += dy; }
+  });
+  S.board.layout = mode === 'rect' ? { mode, sides } : { mode };
+  return true;
 }
 
 // ---- sürükleme ----

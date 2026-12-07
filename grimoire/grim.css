@@ -634,3 +634,13 @@ body.stepping .botbar { display: none; }
 .ne-go:disabled { opacity: .35; border-color: var(--line); color: var(--muted); cursor: default; }
 .ne-cards { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .ne-card { padding: 8px 14px; font-size: .85rem; min-height: 0; }
+
+/* masayı diz */
+.ly-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.ly-row { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; }
+.ly-prev { width: 120px; flex: none; color: var(--text); }
+.ly-prev circle { fill: #d8c6a6; } .ly-prev circle.f { fill: var(--gold); }
+.ly-sides { flex: 1; display: grid; gap: 6px; }
+.ly-side { display: grid; grid-template-columns: 1fr 34px 28px 34px; align-items: center; gap: 4px; }
+.ly-side b { text-align: center; font-size: 1.05rem; }
+.ly-note { flex: 1; }

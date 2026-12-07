@@ -1,11 +1,11 @@
 // Giriş noktası: oturum, veri, dört bölüm (Kurulum, Grimoire, Gece Sırası, Diğer) ve tüm pencereler.
-import { loadData, TEAMS, TEAM_TR, TEAM_PL, DIST, GOOD, remTr, parseScript } from './data.js?v=20261207-2234';
+import { loadData, TEAMS, TEAM_TR, TEAM_PL, DIST, GOOD, remTr, parseScript } from './data.js?v=20261207-2248';
 import { G, $, esc, rich, role, icon, bigTok, commit, emit, save, load, subscribe, undo, canUndo, uid, toast, noteAlert,
-  openModal, closeModal, confirmBox, showFull, scriptIds, boardRoles, inPlay, hooks } from './core.js?v=20261207-2234';
-import { arcText, glyphHTML, initBoard, renderBoard, onTap, addRoleToken, ovalSpots, freeSpot, remSpot, colorOf, clockwise, seatOrder, applyHeight, W, H, impairOf, stepNeed, resetZoom } from './board.js?v=20261207-2234';
+  openModal, closeModal, confirmBox, showFull, scriptIds, boardRoles, inPlay, hooks } from './core.js?v=20261207-2248';
+import { arcText, glyphHTML, initBoard, renderBoard, onTap, addRoleToken, ovalSpots, freeSpot, remSpot, colorOf, clockwise, seatOrder, applyLayout, layoutGeo, applyHeight, W, H, impairOf, stepNeed, resetZoom } from './board.js?v=20261207-2248';
 
-import { setChatHook, getChat, chatMe, sendChat, enterRoom, leaveToLocal, listRooms, deleteRoom, resumeSession, stopSync, currentRoom, normRoom, tableKey, publishTable, unpublishTable } from './sync.js?v=20261207-2234';
-export const VERSION = '20261207-2234';
+import { setChatHook, getChat, chatMe, sendChat, enterRoom, leaveToLocal, listRooms, deleteRoom, resumeSession, stopSync, currentRoom, normRoom, tableKey, publishTable, unpublishTable } from './sync.js?v=20261207-2248';
+export const VERSION = '20261207-2248';
 const show = id => ['boot', 'login', 'app'].forEach(x => { $(x).hidden = x !== id; });
 const RN = id => role(id).name;
 const tokById = id => G.S.tokens.find(t => t.id === id);
@@ -571,6 +571,55 @@ function setAuto(on) {
   $('wrapAuto').classList.toggle('on', on);
 }
 function autoTick() { if (!pubAuto) return; clearTimeout(pubT); pubT = setTimeout(() => publishQuick(true), 1000); }
+// ---- Masayı diz: yuvarlak ya da dikdörtgen (kenar başına kişi sayısı) ----
+function defaultSides(n) {
+  const t = n >= 12 ? 2 : 1, b = n >= 9 ? 1 : 0, rest = Math.max(0, n - t - b);
+  return { t, r: Math.ceil(rest / 2), b, l: Math.floor(rest / 2) };
+}
+function layoutFlow() {
+  const n = seatOrder().length;
+  if (!n) return toast('Tablada oyuncu simgesi yok.');
+  const prev = G.S.board.layout || {};
+  let mode = prev.mode === 'circle' ? 'circle' : 'rect';
+  let sides = prev.sides && (prev.sides.t + prev.sides.r + prev.sides.b + prev.sides.l) === n ? { ...prev.sides } : defaultSides(n);
+  const SIDE = [['t', 'Üst'], ['r', 'Sağ'], ['b', 'Alt'], ['l', 'Sol']];
+  const draw = () => {
+    const sum = sides.t + sides.r + sides.b + sides.l, ok = mode === 'circle' || sum === n;
+    // küçük önizleme
+    const W0 = 150, H0 = 190, pad = 18, dots = [];
+    if (mode === 'circle') for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / n; dots.push([W0 / 2 + Math.cos(a) * (W0 / 2 - pad), H0 / 2 + Math.sin(a) * (H0 / 2 - pad)]); }
+    else {
+      const L = W0 - 2 * pad, V = H0 - 2 * pad;
+      for (let i = 0; i < sides.t; i++) dots.push([pad + (i + .5) * L / sides.t, pad]);
+      for (let i = 0; i < sides.r; i++) dots.push([W0 - pad, pad + (i + .5) * V / sides.r]);
+      for (let i = 0; i < sides.b; i++) dots.push([W0 - pad - (i + .5) * L / sides.b, H0 - pad]);
+      for (let i = 0; i < sides.l; i++) dots.push([pad, H0 - pad - (i + .5) * V / sides.l]);
+    }
+    const { m, step } = layoutGeo(n, mode, sides), fit = Math.floor((1 - 2 * m) / (step - 0.02));
+    const tight = mode === 'rect' && (sides.t > fit || sides.b > fit);
+    $('lyBody').innerHTML = `
+      <div class="ly-modes"><button class="btn${mode === 'rect' ? ' primary' : ''}" data-mode="rect">▭ Dikdörtgen</button><button class="btn${mode === 'circle' ? ' primary' : ''}" data-mode="circle">◯ Yuvarlak</button></div>
+      <div class="ly-row">
+        <svg class="ly-prev" viewBox="0 0 ${W0} ${H0}"><rect x="6" y="6" width="${W0 - 12}" height="${H0 - 12}" rx="${mode === 'circle' ? 60 : 10}" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="4 4"/>${dots.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="7" class="${i === 0 ? 'f' : ''}"/>`).join('')}</svg>
+        ${mode === 'rect' ? `<div class="ly-sides">${SIDE.map(([k, nm]) => `<div class="ly-side"><span>${nm}</span><button class="ib sm" data-d="${k}|-1">−</button><b>${sides[k]}</b><button class="ib sm" data-d="${k}|1">+</button></div>`).join('')}
+          <p class="${ok ? 'muted' : 'warn-t'} small">Toplam ${sum} / ${n} oyuncu</p></div>` : `<p class="muted small ly-note">${n} oyuncu tablanın kenarına eşit aralıkla dizilir.</p>`}
+      </div>
+      ${tight ? `<p class="warn-t small">Üst/alt kenara bu boyutta en fazla ${fit} kişi rahat sığar; fazlası iç içe geçebilir.</p>` : ''}
+      <p class="muted small">Sıra bozulmaz: oyuncular şu anki oturma sırasıyla, saat yönünde dizilir. Kenarda hatırlatıcılar için boşluk kalır; gerekirse tabla uzar. Sonra istediğiniz simgeyi elle oynatabilirsiniz.</p>
+      <div class="row-btns"><button class="btn" id="lyCancel">Vazgeç</button><button class="btn primary" id="lyGo"${ok ? '' : ' disabled'}>Diz</button></div>`;
+  };
+  openModal('Masayı diz', '<div id="lyBody"></div>', () => {
+    draw();
+    $('lyBody').onclick = e => {
+      const md = e.target.closest('[data-mode]'); if (md) { mode = md.dataset.mode; return draw(); }
+      const d = e.target.closest('[data-d]');
+      if (d) { const [k, v] = d.dataset.d.split('|'); sides[k] = Math.max(0, sides[k] + +v); return draw(); }
+      if (e.target.id === 'lyCancel') return closeModal();
+      if (e.target.id === 'lyGo') { commit(S => { applyLayout(S, mode, sides); }); closeModal(); applyHeight(); toast(mode === 'rect' ? 'Masa dikdörtgen dizildi.' : 'Masa yuvarlak dizildi.'); }
+    };
+  });
+}
+
 function publishFlow() {
   const order = named(), missing = seatOrder().length - order.length;
   if (!order.length) return toast('Tabladaki simgelerde isim yok. Önce isimleri girin.');
@@ -1055,6 +1104,7 @@ function wire() {
   $('bNames').onclick = () => nameFlow();
   $('bNames2').onclick = () => nameFlow();
   $('bPublish').onclick = publishFlow;
+  $('bLayout').onclick = layoutFlow;
   $('wrapPub').onclick = () => publishQuick();
   setAuto(pubAuto);
   $('wrapAuto').onclick = () => {
