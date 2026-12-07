@@ -1,11 +1,11 @@
 // Giriş noktası: oturum, veri, dört bölüm (Kurulum, Grimoire, Gece Sırası, Diğer) ve tüm pencereler.
-import { loadData, TEAMS, TEAM_TR, TEAM_PL, DIST, GOOD, remTr, parseScript } from './data.js?v=20261207-2329';
+import { loadData, TEAMS, TEAM_TR, TEAM_PL, DIST, GOOD, remTr, parseScript } from './data.js?v=20261207-2340';
 import { G, $, esc, rich, role, icon, bigTok, commit, emit, save, load, subscribe, undo, canUndo, uid, toast, noteAlert,
-  openModal, closeModal, confirmBox, showFull, scriptIds, boardRoles, inPlay, hooks } from './core.js?v=20261207-2329';
-import { arcText, glyphHTML, initBoard, renderBoard, onTap, addRoleToken, ovalSpots, freeSpot, remSpot, colorOf, clockwise, seatOrder, layoutMode, setLayoutMode, snapToken, relayout, applyHeight, W, H, impairOf, stepNeed, resetZoom } from './board.js?v=20261207-2329';
+  openModal, closeModal, confirmBox, showFull, scriptIds, boardRoles, inPlay, hooks } from './core.js?v=20261207-2340';
+import { arcText, glyphHTML, initBoard, renderBoard, onTap, addRoleToken, ovalSpots, freeSpot, remSpot, colorOf, clockwise, seatOrder, layoutMode, setLayoutMode, snapToken, relayout, unslot, applyHeight, W, H, impairOf, stepNeed, resetZoom } from './board.js?v=20261207-2340';
 
-import { setChatHook, getChat, chatMe, sendChat, enterRoom, leaveToLocal, listRooms, deleteRoom, resumeSession, stopSync, currentRoom, normRoom, tableKey, publishTable, unpublishTable } from './sync.js?v=20261207-2329';
-export const VERSION = '20261207-2329';
+import { setChatHook, getChat, chatMe, sendChat, enterRoom, leaveToLocal, listRooms, deleteRoom, resumeSession, stopSync, currentRoom, normRoom, tableKey, publishTable, unpublishTable } from './sync.js?v=20261207-2340';
+export const VERSION = '20261207-2340';
 const show = id => ['boot', 'login', 'app'].forEach(x => { $(x).hidden = x !== id; });
 const RN = id => role(id).name;
 const tokById = id => G.S.tokens.find(t => t.id === id);
@@ -66,6 +66,7 @@ function start() {
 
 function renderAll() {
   document.querySelectorAll('#layoutSeg [data-lm]').forEach(b => b.classList.toggle('on', b.dataset.lm === layoutMode()));
+  $('boardWrap').classList.toggle('snapm', layoutMode() !== 'free');
   renderPhase();
   renderPanes();
   renderSetup();
@@ -696,7 +697,7 @@ function openToken(id) {
         kill(); closeModal();
       }
       if (a === 'flip') { commit(S => { const q = tokById(id); q.flip = !q.flip; }); openToken(id); }
-      if (a === 'snap') { const fr = !t.free; commit(S => { const q = tokById(id); if (fr) { q.free = true; delete q.slot; relayout(S); } else snapToken(S, q); }); toast(fr ? 'Bu simge serbest: istediğiniz yere koyabilirsiniz.' : 'Simge masaya yapıştı.'); openToken(id); }
+      if (a === 'snap') { const fr = !t.free; commit(S => { const q = tokById(id); if (fr) { unslot(S, q); q.free = true; relayout(S); } else snapToken(S, q); }); toast(fr ? 'Bu simge serbest: istediğiniz yere koyabilirsiniz.' : 'Simge masaya yapıştı.'); openToken(id); }
       if (a === 'st') { const on = !t.st; commit(S => { const q = tokById(id); if (on) q.st = true; else delete q.st; }); toast(on ? 'Yönetici rolü: oyuncu sayılarına girmiyor. Geri almak için aynı düğme ya da ↶.' : 'Tekrar oyuncu olarak sayılıyor.', 3500); openToken(id); }
       if (a === 'vote') { commit(S => { const q = tokById(id); q.voteUsed = !q.voteUsed; }); openToken(id); }
       if (a === 'rem') pickReminder(id, () => openToken(id));
@@ -894,7 +895,7 @@ function toggleFull() {
   if (!on && w.classList.contains('stepping')) { stepFull = false; closeStepper(); }
   w.classList.toggle('full', on);
   document.body.classList.toggle('noscroll', on);
-  $('wrapFull').textContent = on ? '✕' : '⛶';
+  const wf = $('wrapFull'); if (wf) wf.textContent = on ? '✕' : '⛶';
   renderBoard();
 }
 
@@ -1077,7 +1078,6 @@ function wire() {
   // tabla
   $('wrapLock').onclick = () => { commit(S => { S.board.locked = !S.board.locked; }, true); toast(G.S.board.locked ? 'Karakter simgeleri kilitlendi' : 'Kilit açıldı'); };
   $('wrapUndo').onclick = () => { if (!undo()) toast('Geri alınacak bir şey yok.'); };
-  $('wrapFull').onclick = toggleFull;
   $('veil').onclick = () => commit(S => { S.board.hidden = false; }, true);
   $('bTools').onclick = () => commit(S => { S.board.tools = !S.board.tools; }, true);
   $('bHide').onclick = () => commit(S => { S.board.hidden = !S.board.hidden; }, true);

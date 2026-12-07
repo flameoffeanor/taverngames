@@ -638,7 +638,7 @@ body.stepping .botbar { display: none; }
 /* masa düzeni seçici ve snap kılavuzları */
 .lseg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); margin-right: auto; }
 .board-wrap:not(.full) #wrapUndo { margin-right: 8px; }
-.lseg button { width: 28px; height: 34px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 1rem; line-height: 1; }
+.lseg button { width: 40px; height: 34px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 1rem; line-height: 1; }
 .lseg button + button { border-left: 1px solid var(--line); }
 .lseg button.on { background: #2a3550; color: var(--gold); }
 .board-wrap.stepping .lseg { display: none; }
@@ -646,3 +646,13 @@ body.stepping .botbar { display: none; }
 #slotGuides .sg { position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); border-radius: 50%; border: 2px dashed rgba(201, 214, 255, .45); box-sizing: border-box; }
 #slotGuides .sg.on { border: 3px solid var(--gold); background: rgba(240, 199, 94, .18); box-shadow: 0 0 14px rgba(240, 199, 94, .6); z-index: 1; }
 #slotGuides ~ .tok.drag { opacity: .72; }
+/* yayın grubu: meeple ↻ ve OTO tek kutuda */
+.pubgrp { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: rgba(20, 26, 37, .85); }
+.pubgrp .ib { border: 0; border-radius: 0; background: none; }
+.pubgrp #wrapPub { width: 34px; }
+.pubgrp #wrapAuto { border-left: 1px solid var(--line); flex-direction: column; justify-content: center; gap: 2px; padding: 0 7px; font-size: .5rem; }
+.pubgrp #wrapAuto.on { background: rgba(47, 138, 69, .18); }
+.board-wrap.stepping .pubgrp { display: none; }
+.board-wrap.snapm .board-grip { visibility: hidden; }
+#slotGuides .sg.add { border-style: dotted; border-color: rgba(240, 199, 94, .45); }
+#slotGuides .sg.add::after { content: "+"; position: absolute; inset: 0; display: grid; place-items: center; color: rgba(240, 199, 94, .8); font: 700 calc(var(--s) * .4)/1 sans-serif; }
