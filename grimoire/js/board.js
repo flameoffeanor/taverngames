@@ -1,7 +1,7 @@
 // Grimoire tablası: simgelerin çizimi, sürükleme, ızgaraya yapışma, kilit.
 // Konumlar tabla genişliğine oranla saklanır (x, y = merkez / genişlik), böylece ekran boyu değişince düzen korunur.
-import { G, $, esc, role, icon, commit, save, uid, syncNow } from './core.js?v=20261207-2306';
-import { remTr } from './data.js?v=20261207-2306';
+import { G, $, esc, role, icon, commit, save, uid, syncNow } from './core.js?v=20261207-2326';
+import { remTr } from './data.js?v=20261207-2326';
 
 // Simge boyu tabla genişliğine göre ölçeklenir (telefon ≈ 60px, tablet ≈ 90px), ayar kaydırıcısı bunu çarpar
 // Token boyu tabla genişliğine oranlı: telefonda ve tablette dizilim aynı görünür
@@ -266,61 +266,98 @@ export function seatOrder() {
   return ts.sort((a, b) => ang(a) - ang(b));
 }
 
-// ---- Masa düzeni: oturma sırasına göre yuvarlak ya da dikdörtgen diz ----
-// Konumlar tabla genişliğine oranlı hesaplanır (her cihazda aynı). Kenarda hatırlatıcılar için boş şerit kalır.
-export function layoutGeo(n, mode, sides) {
-  const sw = 0.16 * G.S.board.roleScale;            // token çapı / tabla genişliği
-  const band = 0.68 * 0.16 * G.S.board.remScale;    // hatırlatıcı şeridi
-  const m = sw / 2 + band, step = sw + 0.06;          // kenara uzaklık, iki token arası en az (isim etiketi payı)
-  let r = G.S.board.ratio || defaultRatio();
-  if (mode === 'rect') {
-    const v = Math.max(sides.r, sides.l);
-    r = Math.max(r, v * step + 2 * m);
+// ---- Masa düzeni (snap): Serbest / Dikdörtgen / Yuvarlak ----
+// Dikdörtgende her oyuncu bir kenarın (t/r/b/l) bir sırasına yapışır. Karşılıklı kenarlar (sol-sağ, üst-alt) aynı
+// sayıda yer kullanır, böylece simetrik durur; boş bırakılan sıra boşluk olarak kalır. Köşeler boş.
+// Yuvarlakta tek halka (o). Konumlar tabla genişliğine oranlı (her cihazda aynı). Hatırlatıcılar yapışmaz.
+export const layoutMode = () => (G.S.board.layout && G.S.board.layout.mode) || 'free';
+const snappable = t => t.kind === 'role' && !t.free && !t.st && role(t.role).team !== 'fabled';
+const STEP = sw => sw + 0.055;                          // iki simge arası en az (isim etiketi payı)
+function geo(S = G.S) {
+  const sw = roleSize() / W(), band = remSize() / W() * 0.9;
+  const m = sw / 2 + band, cg = STEP(sw) * 0.8;
+  // kalabalık kenar sığsın diye tabla gerekirse uzar (her cihazda aynı oran)
+  const c = slotCounts(S), need = Math.max(c.lr * STEP(sw) + 2 * (m + cg), c.o * STEP(sw) / Math.PI + 2 * m);
+  const r = Math.max(S.board.ratio || defaultRatio(), need);
+  return { sw, m, cg, r };
+}
+const pairOf = sd => (sd === 'l' || sd === 'r') ? 'lr' : sd === 'o' ? 'o' : 'tb';
+// her kenar çifti için yer sayısı: o çiftte kullanılan en büyük sıra + 1
+export function slotCounts(S, except) {
+  const c = { lr: 0, tb: 0, o: 0 };
+  for (const t of S.tokens) if (t.slot && snappable(t) && t.id !== except) { const k = pairOf(t.slot.s); c[k] = Math.max(c[k], t.slot.i + 1); }
+  return c;
+}
+export function slotXY(sd, i, n) {
+  const { m, cg, r } = geo();
+  if (sd === 'o') { const a = -Math.PI / 2 + (i + 0.5) * 2 * Math.PI / n; return [0.5 + Math.cos(a) * (0.5 - m), r / 2 + Math.sin(a) * (r / 2 - m)]; }
+  // üst/alt: köşe boşluğu sığdığı kadar (telefonda kalabalıksa köşeye doğru açılır, üst üste binmez)
+  const { sw } = geo(), ct = Math.max(0, Math.min(cg, (1 - 2 * m - n * STEP(sw)) / 2));
+  const L = 1 - 2 * (m + ct), V = r - 2 * (m + cg), f = (i + 0.5) / n;
+  if (sd === 't') return [m + ct + f * L, m];
+  if (sd === 'b') return [1 - m - ct - f * L, r - m];
+  if (sd === 'r') return [1 - m, m + cg + f * V];
+  return [m, r - m - cg - f * V];                       // l: aşağıdan yukarı (saat yönü)
+}
+// bir noktanın en yakın kenarı ve o kenar boyunca konumu (0..1, saat yönünde)
+function sideAt(x, y, mode) {
+  const { m, cg, r } = geo();
+  if (mode === 'circle') { let a = Math.atan2(y - r / 2, x - 0.5) + Math.PI / 2; if (a < 0) a += 2 * Math.PI; return { sd: 'o', f: a / (2 * Math.PI) }; }
+  const L = 1 - 2 * (m + cg), V = r - 2 * (m + cg), cl = v => Math.min(1, Math.max(0, v));
+  const d = { t: Math.abs(y - m), b: Math.abs(y - (r - m)), l: Math.abs(x - m), r: Math.abs(x - (1 - m)) };
+  const sd = Object.keys(d).sort((p, q) => d[p] - d[q])[0];
+  const f = sd === 't' ? (x - m - cg) / L : sd === 'b' ? (1 - m - cg - x) / L : sd === 'r' ? (y - m - cg) / V : (r - m - cg - y) / V;
+  return { sd, f: cl(f) };
+}
+// sürükleme sırasında: bırakılırsa nereye gider
+export function dropTarget(S, id, x, y) {
+  const mode = layoutMode(); if (mode === 'free') return null;
+  const { sd, f } = sideAt(x, y, mode), c = slotCounts(S, id), n = c[pairOf(sd)];
+  const i = Math.min(n, Math.max(0, Math.floor(f * (n + 1))));
+  return { sd, i, n: Math.max(n, i + 1) };
+}
+// yerleştir: hedef sıra doluysa o kenardaki sonrakiler bir kaydırılır (araya girer)
+export function placeSlot(S, t, sd, i) {
+  const busy = S.tokens.some(q => q !== t && q.slot && snappable(q) && q.slot.s === sd && q.slot.i === i);
+  if (busy) S.tokens.forEach(q => { if (q !== t && q.slot && snappable(q) && q.slot.s === sd && q.slot.i >= i) q.slot = { s: sd, i: q.slot.i + 1 }; });
+  t.slot = { s: sd, i };
+}
+// tüm yapışık simgelerin konumunu yeniden hesapla, bağlı hatırlatıcıları da birlikte taşı
+export function relayout(S) {
+  const mode = (S.board.layout && S.board.layout.mode) || 'free'; if (mode === 'free') return;
+  const c = slotCounts(S), g = geo(S);
+  if ((S.board.ratio || defaultRatio()) < g.r - 1e-6) S.board.ratio = Math.round(g.r * 1000) / 1000;
+  for (const t of S.tokens) {
+    if (!snappable(t) || !t.slot) continue;
+    const okSide = mode === 'circle' ? t.slot.s === 'o' : t.slot.s !== 'o';
+    if (!okSide) continue;
+    const [x, y] = slotXY(t.slot.s, t.slot.i, c[pairOf(t.slot.s)]), dx = x - t.x, dy = y - t.y;
+    if (!dx && !dy) continue;
+    t.x = x; t.y = y;
+    for (const rm of S.tokens) if (rm.kind === 'rem' && rm.owner === t.id) { rm.x += dx; rm.y += dy; }
+  }
+}
+// moda geçince: herkesi şu anki yerine en yakın kenara/sıraya oturt (oturma sırası korunur)
+export function setLayoutMode(S, mode) {
+  S.board.layout = { mode };
+  if (mode === 'free') return;
+  const ts = S.tokens.filter(snappable);
+  if (mode === 'circle') {
+    const order = seatOrder().map(o => ts.find(t => t.id === o.id)).filter(Boolean);
+    order.forEach((t, i) => { t.slot = { s: 'o', i }; });
   } else {
-    r = Math.max(r, (n * step) / Math.PI + 2 * m);     // yaklaşık çevre ihtiyacı
+    const groups = { t: [], r: [], b: [], l: [] };
+    ts.forEach(t => { const { sd, f } = sideAt(t.x, t.y, 'rect'); groups[sd].push([f, t]); });
+    for (const sd in groups) groups[sd].sort((p, q) => p[0] - q[0]).forEach(([, t], i) => { t.slot = { s: sd, i }; });
   }
-  return { m, step, r, sw };
+  relayout(S);
 }
-export function layoutSpots(n, mode, sides) {
-  const { m, r } = layoutGeo(n, mode, sides);
-  if (mode !== 'rect') {
-    const rx = 0.5 - m, ry = r / 2 - m;
-    return { r, spots: Array.from({ length: n }, (_, i) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / n; return [0.5 + Math.cos(a) * rx, r / 2 + Math.sin(a) * ry]; }) };
-  }
-  const L = 1 - 2 * m, V = r - 2 * m, out = [];
-  for (let i = 0; i < sides.t; i++) out.push([m + (i + 0.5) * L / sides.t, m]);              // üst: soldan sağa
-  for (let i = 0; i < sides.r; i++) out.push([1 - m, m + (i + 0.5) * V / sides.r]);          // sağ: yukarıdan aşağı
-  for (let i = 0; i < sides.b; i++) out.push([1 - m - (i + 0.5) * L / sides.b, r - m]);      // alt: sağdan sola
-  for (let i = 0; i < sides.l; i++) out.push([m, r - m - (i + 0.5) * V / sides.l]);          // sol: aşağıdan yukarı
-  return { r, spots: out };
-}
-// Oyuncuları sırayı bozmadan yerlerine taşır; en az kayma olacak başlangıcı seçer. Bağlı hatırlatıcılar da taşınır.
-export function applyLayout(S, mode, sides) {
-  const order = seatOrder(), n = order.length;
-  if (!n) return false;
-  const { r, spots } = layoutSpots(n, mode, sides);
-  let best = 0, bc = Infinity;
-  for (let k = 0; k < n; k++) {
-    let c = 0; for (let i = 0; i < n; i++) { const t = order[(i + k) % n], [x, y] = spots[i]; c += (t.x - x) ** 2 + (t.y - y) ** 2; }
-    if (c < bc) { bc = c; best = k; }
-  }
-  if ((S.board.ratio || defaultRatio()) < r) S.board.ratio = Math.round(r * 1000) / 1000;
-  const byId = Object.fromEntries(S.tokens.map(t => [t.id, t]));
-  for (let i = 0; i < n; i++) {
-    const t = byId[order[(i + best) % n].id], [x, y] = spots[i], dx = x - t.x, dy = y - t.y;
-    t.x = x; t.y = y;
-    for (const rm of S.tokens) if (rm.kind === 'rem' && rm.owner === t.id) { rm.x += dx; rm.y += dy; }
-  }
-  // Efsaneviler ve yönetici rolü: masanın içine, üst kenarın biraz altına yan yana
-  const { m: mm, step } = layoutGeo(n, mode, sides);
-  const extra = S.tokens.filter(t => t.kind === 'role' && (t.st || role(t.role).team === 'fabled'));
-  extra.forEach((t, i) => {
-    const x = 0.5 + (i - (extra.length - 1) / 2) * step, y = mm + step * 1.15, dx = x - t.x, dy = y - t.y;
-    t.x = x; t.y = y;
-    for (const rm of S.tokens) if (rm.kind === 'rem' && rm.owner === t.id) { rm.x += dx; rm.y += dy; }
-  });
-  S.board.layout = mode === 'rect' ? { mode, sides } : { mode };
-  return true;
+// "Snap'e bağla": serbest simgeyi en yakın yere ekle
+export function snapToken(S, t) {
+  delete t.free;
+  const d = dropTarget(S, t.id, t.x, t.y);
+  if (d) placeSlot(S, t, d.sd, d.i);
+  relayout(S);
 }
 
 // ---- sürükleme ----
@@ -374,11 +411,26 @@ function move(e) {
     }
   }
   drag.nx = x; drag.ny = y;
+  if (drag.t.kind === 'role' && snappable(drag.t) && layoutMode() !== 'free') showGuides(dropTarget(G.S, drag.t.id, x, y), drag.t.id);
   drag.el.style.left = x * w - s / 2 + 'px';
   drag.el.style.top = y * w - s / 2 + 'px';
   const ddx = (x - drag.ox) * w, ddy = (y - drag.oy) * w; // #tokens içinde: ölçek zaten uygulanıyor
   drag.kids.forEach(k => { k.style.transform = `translate(${ddx}px,${ddy}px)`; });
 }
+// snap kılavuzları: hedef kenardaki yerler kesik çizgili halka, bırakılacak yer parlak
+function showGuides(dt, id) {
+  let g = $('slotGuides');
+  if (!g) { g = document.createElement('div'); g.id = 'slotGuides'; $('tokens').prepend(g); }
+  if (!dt) { g.innerHTML = ''; return; }
+  const w = W(), rs = roleSize(), mode = layoutMode(), out = [];
+  const sides = mode === 'circle' ? ['o'] : (dt.sd === 'l' || dt.sd === 'r') ? ['l', 'r'] : ['t', 'b'];
+  for (const sd of sides) for (let i = 0; i < dt.n; i++) {
+    const [x, y] = slotXY(sd, i, dt.n);
+    out.push(`<i class="sg${sd === dt.sd && i === dt.i ? ' on' : ''}" style="--s:${rs}px;left:${x * w}px;top:${y * w}px"></i>`);
+  }
+  g.innerHTML = out.join('');
+}
+function hideGuides() { const g = $('slotGuides'); if (g) g.remove(); }
 function up(e) {
   if (!drag || e.pointerId !== drag.pid) return;
   const d = drag; drag = null; clearTimeout(d.holdT);
@@ -390,10 +442,18 @@ function up(e) {
     return d.t.kind === 'rem' ? handlers.tapRem(d.t) : handlers.tapRole(d.t);
   }
   const x = d.nx, y = d.ny;
+  hideGuides();
   commit(S => {
     const t = S.tokens.find(q => q.id === d.t.id); if (!t) return;
     const ddx = x - t.x, ddy = y - t.y;
     t.x = x; t.y = y;
+    if (t.kind === 'role' && snappable(t) && layoutMode() !== 'free') {
+      // yapış: hatırlatıcıları önce sürüklenen yere taşı, sonra yeni yerine birlikte gitsinler
+      S.tokens.forEach(r => { if (r.kind === 'rem' && r.owner === t.id) [r.x, r.y] = clampXY(r.x + ddx, r.y + ddy, remSize()); });
+      const dt = dropTarget(S, t.id, x, y); if (dt) placeSlot(S, t, dt.sd, dt.i);
+      relayout(S);
+      return;
+    }
     // hatırlatıcı: yakına bırakıldıysa yapış, uzağa bırakıldıysa ayrıl
     if (t.kind === 'rem') t.owner = d.target ? d.target.id : null;
     if (t.kind === 'role') S.tokens.forEach(r => {
@@ -414,6 +474,7 @@ function rzUp(e) {
   if (!rz || e.pointerId !== rz.pid) return;
   rz = null;
   G.S.board.ratio = H() / W(); save();
+  if (layoutMode() !== 'free') return commit(S => relayout(S));
   renderBoard();
 }
 

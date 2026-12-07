@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="grim.css?v=20261207-2306">
+<link rel="stylesheet" href="grim.css?v=20261207-2326">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -78,6 +78,7 @@
         </div>
         <div class="board-tools">
           <button class="ib" id="wrapUndo" title="Geri al" aria-label="Geri al">↶</button>
+          <div class="lseg" id="layoutSeg" role="group" aria-label="Masa düzeni"><button data-lm="free" title="Serbest">✋</button><button data-lm="rect" title="Dikdörtgen masa">▭</button><button data-lm="circle" title="Yuvarlak masa">◯</button></div>
           <button class="ib" id="wrapPub" title="Sitedeki masayı güncelle" aria-label="Sitedeki masayı güncelle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2a3.3 3.3 0 0 1 3.3 3.3c0 .9-.3 1.6-.8 2.2 2.7.5 6.6 1.6 6.6 3.4 0 1.2-1.6 1.6-3.4 1.6-.4 0-.7.3-.6.7l2 7.4c.2.7-.3 1.2-1 1.2h-3.6c-.5 0-.9-.3-1-.7L12 17.7l-1.5 3.6c-.1.4-.5.7-1 .7H5.9c-.7 0-1.2-.5-1-1.2l2-7.4c.1-.4-.2-.7-.6-.7-1.8 0-3.4-.4-3.4-1.6 0-1.8 3.9-2.9 6.6-3.4-.5-.6-.8-1.3-.8-2.2A3.3 3.3 0 0 1 12 2.2z"/></svg><i>↻</i></button>
           <button class="ib tgl" id="wrapAuto" aria-pressed="false" title="Sitedeki masayı otomatik güncelle" aria-label="Sitedeki masayı otomatik güncelle"><b></b><span>OTO</span></button>
           <button class="ib" id="wrapFull" title="Tam ekran" aria-label="Tam ekran">⛶</button>
@@ -105,7 +106,6 @@
         <button class="btn" id="bAddFab">Efsanevi ekle</button>
         <button class="btn" id="bHide">Grimoire'ı gizle</button>
         <button class="btn" id="bHeight">Tabla yüksekliğini sıfırla</button>
-        <button class="btn" id="bLayout">Masayı diz</button>
         <button class="btn" id="bNames2">İsimleri gir</button>
         <button class="btn" id="bPublish">Masayı siteye gönder</button>
         <button class="btn warn" id="bClear">Grimoire'ı temizle</button>
@@ -194,6 +194,6 @@
 <script>
 firebase.initializeApp({apiKey:"AIzaSyDtHAhzYNDf7PHrj-48EelC6OQtp3pkv4E",authDomain:"tavern-quiz.firebaseapp.com",databaseURL:"https://tavern-quiz-default-rtdb.europe-west1.firebasedatabase.app",projectId:"tavern-quiz",appId:"1:280835700622:web:043d61c02d689de87056df"});
 </script>
-<script type="module" src="js/app.js?v=20261207-2306"></script>
+<script type="module" src="js/app.js?v=20261207-2326"></script>
 </body>
 </html>

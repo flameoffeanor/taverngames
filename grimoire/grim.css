@@ -635,12 +635,14 @@ body.stepping .botbar { display: none; }
 .ne-cards { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .ne-card { padding: 8px 14px; font-size: .85rem; min-height: 0; }
 
-/* masayı diz */
-.ly-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-.ly-row { display: flex; gap: 14px; align-items: center; margin-bottom: 8px; }
-.ly-prev { width: 120px; flex: none; color: var(--text); }
-.ly-prev circle { fill: #d8c6a6; } .ly-prev circle.f { fill: var(--gold); }
-.ly-sides { flex: 1; display: grid; gap: 6px; }
-.ly-side { display: grid; grid-template-columns: 1fr 34px 28px 34px; align-items: center; gap: 4px; }
-.ly-side b { text-align: center; font-size: 1.05rem; }
-.ly-note { flex: 1; }
+/* masa düzeni seçici ve snap kılavuzları */
+.lseg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); margin-right: auto; }
+.board-wrap:not(.full) #wrapUndo { margin-right: 8px; }
+.lseg button { width: 28px; height: 34px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 1rem; line-height: 1; }
+.lseg button + button { border-left: 1px solid var(--line); }
+.lseg button.on { background: #2a3550; color: var(--gold); }
+.board-wrap.stepping .lseg { display: none; }
+#slotGuides { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 99999; }
+#slotGuides .sg { position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); border-radius: 50%; border: 2px dashed rgba(201, 214, 255, .45); box-sizing: border-box; }
+#slotGuides .sg.on { border: 3px solid var(--gold); background: rgba(240, 199, 94, .18); box-shadow: 0 0 14px rgba(240, 199, 94, .6); z-index: 1; }
+#slotGuides ~ .tok.drag { opacity: .72; }
