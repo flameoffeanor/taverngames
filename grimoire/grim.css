@@ -142,7 +142,7 @@ textarea { width: 100%; resize: vertical; }
 .nb { position: absolute; top: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; font-size: 11px; font-weight: 800; display: grid; place-items: center; color: #fff; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.6); }
 .nb.nf { left: -4px; background: #2f63b3; }
 .nb.no { right: -4px; background: #b56b24; }
-.pname { position: absolute; left: 50%; top: calc(100% - 4px); transform: translateX(-50%); max-width: 150%; padding: 1px 6px; background: #ede2c4; color: #2a2114; border: 1px solid #a8925f; border-radius: 3px; font-size: max(9px, calc(var(--s) * .165)); font-weight: 800; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.pname { position: absolute; left: 50%; top: calc(100% - 4px); transform: translateX(-50%); max-width: 150%; padding: 1px 6px; background: #ede2c4; color: #2a2114; border: 1px solid #a8925f; border-radius: 3px; font-size: max(9px, calc(var(--s) * .165)); font-weight: 800; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: clip; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
 .tok.rem .disc { background: radial-gradient(circle at 50% 40%, #22304a, var(--remBg) 70%); border: 1.5px solid #4b5b7d; box-shadow: 0 2px 6px rgba(0,0,0,.6); }
 .tok.rem .disc .ic { left: 26%; top: 24%; width: 48%; height: 48%; }
 .tok.rem .arc { fill: #eef1f7; }
@@ -560,7 +560,7 @@ body.stepping .botbar { display: none; }
 .toast { bottom: calc(var(--safe-b, 0px) + 78px); }
 .board { background: #121825 !important; }
 .tok.linked .disc { border: 2px solid var(--gc) !important; box-shadow: 0 3px 8px rgba(0,0,0,.55) !important; }
-.pname { font-size: max(.72rem, calc(var(--s) * .15)) !important; font-weight: 700; }
+.pname { font-size: calc(max(.72rem, calc(var(--s) * .15)) * var(--fk, 1)) !important; font-weight: 700; }
 
 /* gece adımı düğmeleri: hep altta, ince */
 .step-nav, .step-nav.col { left: 0; right: 0; top: auto; bottom: 0; width: auto; display: grid; grid-auto-flow: column; grid-template-columns: 40px 40px; grid-auto-columns: 1fr; gap: 6px; padding: 5px 8px calc(var(--safe-b, 0px) + 6px); background: #0d121c; border-top: 1px solid var(--line); }

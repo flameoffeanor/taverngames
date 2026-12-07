@@ -1,7 +1,7 @@
 // Grimoire tablası: simgelerin çizimi, sürükleme, ızgaraya yapışma, kilit.
 // Konumlar tabla genişliğine oranla saklanır (x, y = merkez / genişlik), böylece ekran boyu değişince düzen korunur.
-import { G, $, esc, role, icon, commit, save, uid, syncNow } from './core.js?v=20261208-0011';
-import { remTr } from './data.js?v=20261208-0011';
+import { G, $, esc, role, icon, commit, save, uid, syncNow } from './core.js?v=20261208-0034';
+import { remTr } from './data.js?v=20261208-0034';
 
 // Simge boyu tabla genişliğine göre ölçeklenir (telefon ≈ 60px, tablet ≈ 90px), ayar kaydırıcısı bunu çarpar
 // Token boyu tabla genişliğine oranlı: telefonda ve tablette dizilim aynı görünür
@@ -169,6 +169,16 @@ export function colorOf(roleTokId) {
   return i < 0 ? null : PALETTE[i % PALETTE.length];
 }
 
+// isim etiketi sığmazsa yazı küçülür (… ile kesilmez)
+function fitNames() {
+  document.querySelectorAll('#tokens .pname').forEach(el => {
+    if (!el.clientWidth) return;                         // tabla görünmüyorken ölçülemez
+    el.style.removeProperty('--fk'); el.style.letterSpacing = '';
+    if (el.scrollWidth <= el.clientWidth + 1) return;
+    el.style.letterSpacing = '0';
+    for (let k = 1, f = 1; k < 14 && el.scrollWidth > el.clientWidth + 1 && f > 0.5; k++) { f *= 0.92; el.style.setProperty('--fk', f.toFixed(3)); }
+  });
+}
 export function renderBoard() {
   const S = G.S, b = board();
   applyHeight();
@@ -179,6 +189,7 @@ export function renderBoard() {
   const roles = glows + S.tokens.filter(t => t.kind === 'role').map(t => roleHTML(t, nums)).join('');
   const rems = S.tokens.filter(t => t.kind === 'rem').map(t => remHTML(t)).join('');
   $('tokens').innerHTML = roles + rems;
+  fitNames();
   b.classList.toggle('locked', !!S.board.locked);
   $('boardWrap').classList.toggle('locked', !!S.board.locked);
   $('wrapLock').classList.toggle('on', !!S.board.locked);
@@ -281,34 +292,34 @@ export function slotCounts(S) {
 }
 function sbase(S = G.S) {
   const sw = roleSize() / W(), band = remSize() / W() * 0.9, m = sw / 2 + band, cg = STEP(sw) * 0.8;
-  // üst/alt kalabalıksa köşeye kadar yayılır; o zaman yan sütunlar üst/alt sıranın altından başlar
   const ntb = slotCounts(S).tb, ct = Math.max(0, Math.min(cg, (1 - 2 * m - ntb * STEP(sw)) / 2));
-  const cv = ct >= cg * 0.98 ? cg : STEP(sw) * 0.5 + STEP(sw) * 0.95;
-  return { sw, m, cg, cv };
+  // üst/alt sıra tablanın kenarına yakın; yan sütunlar onlara yakın başlar (köşe kalabalıksa biraz daha aşağıdan)
+  const yT = sw / 2 + 0.035, yBi = sw / 2 + 0.085, d0 = STEP(sw) * (ct >= cg * 0.98 ? 0.9 : 1);
+  return { sw, m, cg, yT, yBi, d0 };
 }
 // snap modunda tabla oranı: uzun kenara göre (kısalınca da kısalır)
 export function snapRatio(S = G.S) {
   const mode = (S.board.layout && S.board.layout.mode) || 'free';
-  const { sw, m, cv } = sbase(S), c = slotCounts(S);
+  const { sw, m, yT, yBi, d0 } = sbase(S), c = slotCounts(S);
   if (mode === 'circle') return Math.max(1, c.o * STEP(sw) / Math.PI + 2 * m);
-  return Math.max(2 * (m + cv) + 1.4 * STEP(sw), c.lr * STEP(sw) + 2 * (m + cv));
+  return yT + yBi + Math.max(1.5 * STEP(sw), 2 * d0 + Math.max(0, c.lr - 1) * STEP(sw));
 }
 function geo(S = G.S) { const g = sbase(S); g.r = S.board.ratio || defaultRatio(); return g; }
 export function slotXY(sd, i, n) {
-  const { sw, m, cg, cv, r } = geo();
+  const { sw, m, cg, r, yT, yBi, d0 } = geo();
   if (sd === 'o') { const a = -Math.PI / 2 + (i + 0.5) * 2 * Math.PI / n; return [0.5 + Math.cos(a) * (0.5 - m), r / 2 + Math.sin(a) * (r / 2 - m)]; }
-  // üst/alt: köşe boşluğu sığdığı kadar (dar ekranda kalabalıksa köşeye doğru açılır)
-  const ct = Math.max(0, Math.min(cg, (1 - 2 * m - n * STEP(sw)) / 2));
-  const L = 1 - 2 * (m + ct), V = r - 2 * (m + cv), f = (i + 0.5) / n;
-  const ti = STEP(sw) * 0.5;                            // üst/alt sıra masaya biraz daha yakın
-  if (sd === 't') return [m + ct + f * L, m + ti];
-  if (sd === 'b') return [1 - m - ct - f * L, r - m - ti];
-  if (sd === 'r') return [1 - m, m + cv + f * V];
-  return [m, r - m - cv - f * V];                       // l: aşağıdan yukarı (saat yönü)
+  const yB = r - yBi;
+  if (sd === 't' || sd === 'b') {
+    // köşe boşluğu sığdığı kadar (dar ekranda kalabalıksa köşeye doğru açılır)
+    const ct = Math.max(0, Math.min(cg, (1 - 2 * m - n * STEP(sw)) / 2)), L = 1 - 2 * (m + ct), f = (i + 0.5) / n;
+    return sd === 't' ? [m + ct + f * L, yT] : [1 - m - ct - f * L, yB];
+  }
+  const sp = n > 1 ? (yB - yT - 2 * d0) / (n - 1) : 0, off = n > 1 ? d0 + i * sp : (yB - yT) / 2;
+  return sd === 'r' ? [1 - m, yT + off] : [m, yB - off];   // l: aşağıdan yukarı (saat yönü)
 }
 function nearestSide(x, y) {
-  const { m, r, sw } = geo(), ti = STEP(sw) * 0.5;
-  const d = { t: Math.abs(y - m - ti), b: Math.abs(y - (r - m - ti)), l: Math.abs(x - m), r: Math.abs(x - (1 - m)) };
+  const { m, r, yT, yBi } = geo();
+  const d = { t: Math.abs(y - yT), b: Math.abs(y - (r - yBi)), l: Math.abs(x - m), r: Math.abs(x - (1 - m)) };
   return Object.keys(d).sort((p, q) => d[p] - d[q])[0];
 }
 // G.S'yi geçici olarak başka bir duruma çevirip hesap yap (geo() G.S'den okur)
@@ -562,6 +573,7 @@ function rzUp(e) {
 }
 
 export function initBoard() {
+  if (window.ResizeObserver) new ResizeObserver(() => fitNames()).observe(board());
   const t = $('tokens');
   const bd = board();
   bd.addEventListener('pointerdown', zDown, true);
