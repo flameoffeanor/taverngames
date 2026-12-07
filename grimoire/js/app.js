@@ -1,11 +1,11 @@
 // Giriş noktası: oturum, veri, dört bölüm (Kurulum, Grimoire, Gece Sırası, Diğer) ve tüm pencereler.
-import { loadData, TEAMS, TEAM_TR, TEAM_PL, DIST, GOOD, remTr, parseScript } from './data.js?v=20261207-2340';
+import { loadData, TEAMS, TEAM_TR, TEAM_PL, DIST, GOOD, remTr, parseScript } from './data.js?v=20261208-0011';
 import { G, $, esc, rich, role, icon, bigTok, commit, emit, save, load, subscribe, undo, canUndo, uid, toast, noteAlert,
-  openModal, closeModal, confirmBox, showFull, scriptIds, boardRoles, inPlay, hooks } from './core.js?v=20261207-2340';
-import { arcText, glyphHTML, initBoard, renderBoard, onTap, addRoleToken, ovalSpots, freeSpot, remSpot, colorOf, clockwise, seatOrder, layoutMode, setLayoutMode, snapToken, relayout, unslot, applyHeight, W, H, impairOf, stepNeed, resetZoom } from './board.js?v=20261207-2340';
+  openModal, closeModal, confirmBox, showFull, scriptIds, boardRoles, inPlay, hooks } from './core.js?v=20261208-0011';
+import { arcText, glyphHTML, initBoard, renderBoard, onTap, addRoleToken, ovalSpots, freeSpot, remSpot, colorOf, clockwise, seatOrder, layoutMode, setLayoutMode, snapToken, relayout, unslot, seatRect, applyHeight, W, H, impairOf, stepNeed, resetZoom } from './board.js?v=20261208-0011';
 
-import { setChatHook, getChat, chatMe, sendChat, enterRoom, leaveToLocal, listRooms, deleteRoom, resumeSession, stopSync, currentRoom, normRoom, tableKey, publishTable, unpublishTable } from './sync.js?v=20261207-2340';
-export const VERSION = '20261207-2340';
+import { setChatHook, getChat, chatMe, sendChat, enterRoom, leaveToLocal, listRooms, deleteRoom, resumeSession, stopSync, currentRoom, normRoom, tableKey, publishTable, unpublishTable } from './sync.js?v=20261208-0011';
+export const VERSION = '20261208-0011';
 const show = id => ['boot', 'login', 'app'].forEach(x => { $(x).hidden = x !== id; });
 const RN = id => role(id).name;
 const tokById = id => G.S.tokens.find(t => t.id === id);
@@ -64,6 +64,10 @@ function start() {
   renderAll();
 }
 
+// klavye açılınca görünen alan: pencereler onun içinde ortalanır (alttaki düğmeler klavyenin altında kalmaz)
+(() => { const vv = window.visualViewport; if (!vv) return;
+  const f = () => { const d = document.documentElement.style; d.setProperty('--vvh', vv.height + 'px'); d.setProperty('--vvt', vv.offsetTop + 'px'); };
+  vv.addEventListener('resize', f); vv.addEventListener('scroll', f); f(); })();
 function renderAll() {
   document.querySelectorAll('#layoutSeg [data-lm]').forEach(b => b.classList.toggle('on', b.dataset.lm === layoutMode()));
   $('boardWrap').classList.toggle('snapm', layoutMode() !== 'free');
@@ -92,7 +96,7 @@ function renderPhase() {
   if (seenPhase && seenPhase !== lbl && !p.day) G.S.night.tab = p.n === 1 ? 'first' : 'other'; // diğer yönetici evreyi ilerlettiyse
   if (seenPhase !== lbl && seenPhase && !$('stepper').hidden && p.day) setTimeout(closeStepper);
   seenPhase = lbl;
-  $('phNow').innerHTML = `<span class="ph-i">${p.day ? '☀️' : '🌙'}</span><b>${phaseLabel(p)}</b><small>günlük</small>`;
+  $('phNow').innerHTML = `<span class="ph-i">${p.day ? '☀️' : '🌙'}</span><b>${phaseLabel(p)}</b>`;
   $('phaseBar').classList.toggle('day', !!p.day);
   const pl = players(), alive = pl.filter(t => !t.dead).length, ghosts = pl.filter(t => t.dead && !t.voteUsed).length;
   $('phStats').innerHTML = pl.length ? `Yaşayan <b>${alive}</b>/${pl.length}<i>·</i>İnfaz için <b>${Math.ceil(alive / 2)}</b> oy<i>·</i>Ölü oyu <b>${ghosts}</b>` : '';
@@ -181,13 +185,12 @@ const jxRow = (j, on) => `<div class="jx${on ? ' on' : ''}"><span class="jx-ics"
 document.addEventListener('click', e => { const c = e.target.closest('#stepper .ne-card'); if (c) { e.stopPropagation(); showInfo(c.dataset.info); } }, true);
 // "Script'te olup tablada olmayanlar" açık/kapalı: kullanıcı değiştirdiyse yeniden çizimde korunur
 let jxOpen = null;
-document.addEventListener('click', e => { const sm = e.target.closest('.jx-more > summary'); if (sm) jxOpen = !sm.parentNode.open; }, true);
+document.addEventListener('click', e => { const sm = e.target.closest('details.ne-jx > summary'); if (sm) jxOpen = !sm.parentNode.open; }, true);
 function jinxSection() {
-  const { on, rest } = jinxes();
-  if (!on.length && !rest.length) return '';
-  return `<section class="ne-jx"><h4 class="ne-h">⚡ Uğursuzluklar <small>· ${on.length ? on.length + ' tanesi oyunda' : 'tablada yok'}</small></h4>
-    ${on.map(j => jxRow(j, true)).join('')}
-    ${rest.length ? `<details class="jx-more"${(jxOpen ?? !on.length) ? ' open' : ''}><summary>Script'te olup tablada olmayanlar (${rest.length})</summary>${rest.map(j => jxRow(j, false)).join('')}</details>` : ''}</section>`;
+  const { on } = jinxes();
+  if (!on.length) return '';
+  return `<details class="ne-jx"${jxOpen === false ? '' : ' open'}><summary class="ne-h">⚡ Uğursuzluklar <small>· ${on.length}</small></summary>
+    ${on.map(j => jxRow(j, true)).join('')}</details>`;
 }
 
 // ================= adım adım gece =================
@@ -467,7 +470,7 @@ function placeChosen() {
     commit(S => {
       const gone = new Set(existing.map(t => t.id));
       S.tokens = S.tokens.filter(t => !gone.has(t.id) && !(t.kind === 'rem' && gone.has(t.owner)));
-      ovalSpots(list.length).forEach((xy, i) => addRoleToken(list[i], xy)); S.fangguDone = false;
+      const ts = ovalSpots(list.length).map((xy, i) => addRoleToken(list[i], xy)); seatRect(S, ts); S.fangguDone = false;
     });
     goBoard();
   };

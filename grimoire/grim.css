@@ -579,7 +579,7 @@ body.stepping .botbar { display: none; }
 .st-btn { font-size: .85rem; }
 .en-tag{display:inline-block;font-size:.68em;font-weight:700;letter-spacing:.04em;padding:1px 5px;margin-right:6px;border-radius:4px;background:#c9a227;color:#1a1a1a;vertical-align:1px}
 /* uğursuzluklar */
-.ne-jx { display: flex; flex-direction: column; gap: 6px; padding: 8px 8px 10px; margin: 0 0 16px; border-radius: 14px; background: rgba(124,92,214,.08); border: 1px solid rgba(160,130,240,.35); }
+.ne-jx { display: block; padding: 8px 8px 10px; margin: 0 0 16px; border-radius: 14px; background: rgba(124,92,214,.08); border: 1px solid rgba(160,130,240,.35); }
 .ne-jx .ne-h { margin: 0 2px; color: #b9a3ff; }
 .ne-jx .ne-h small { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--muted); }
 .jx { display: grid; grid-template-columns: 52px 1fr; gap: 8px; align-items: start; padding: 6px 8px; border-radius: 10px; background: rgba(255,255,255,.03); }
@@ -656,3 +656,15 @@ body.stepping .botbar { display: none; }
 .board-wrap.snapm .board-grip { visibility: hidden; }
 #slotGuides .sg.add { border-style: dotted; border-color: rgba(240, 199, 94, .45); }
 #slotGuides .sg.add::after { content: "+"; position: absolute; inset: 0; display: grid; place-items: center; color: rgba(240, 199, 94, .8); font: 700 calc(var(--s) * .4)/1 sans-serif; }
+/* snap: sürüklerken diğerleri kayarak yer açar */
+#tokens.snapanim .tok:not(.drag) { transition: left .2s ease, top .2s ease; }
+#board.snapanim { transition: height .2s ease; }
+.tok.landing { transition: left .2s ease, top .2s ease; z-index: 200000 !important; }
+details.ne-jx > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; }
+details.ne-jx > summary::-webkit-details-marker { display: none; }
+details.ne-jx > summary::after { content: "▾"; margin-left: auto; color: var(--muted); font-size: .9rem; transition: transform .15s; }
+details.ne-jx:not([open]) > summary::after { transform: rotate(-90deg); }
+details.ne-jx > .jx { margin-top: 6px; }
+details.ne-jx:not([open]) { padding-bottom: 8px; }
+/* klavye açılınca pencere görünen alana sığsın */
+.modal { bottom: auto; top: var(--vvt, 0px); height: var(--vvh, 100%); }
