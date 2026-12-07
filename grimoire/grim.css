@@ -624,3 +624,10 @@ body.stepping .botbar { display: none; }
 
 .ne-go { display: block; width: 100%; margin: 6px 0 4px; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--gold2); background: linear-gradient(180deg, #232c40, #1a2131); color: var(--gold); font: 700 1rem/1.2 inherit; font-family: inherit; letter-spacing: .02em; cursor: pointer; }
 .ne-go:active { transform: translateY(1px); }
+/* evre çubuğu: "Gece 7" tek satır; dar ekranda oda adı kısalır */
+.ph-c { min-width: 0; white-space: nowrap; overflow: hidden; gap: 6px; padding: 0 6px; }
+.ph-c b { white-space: nowrap; }
+.ph-c small { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; padding-left: 6px; }
+.phase .sync { max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* uzun uyarılar (sarhoş/zehirli, Fang Gu): sütunlara bölünmeden normal paragraf gibi aksın */
+.rw.imp, .rw.fg { display: inline-block; border-radius: 12px; line-height: 1.4; padding: 4px 10px; }
