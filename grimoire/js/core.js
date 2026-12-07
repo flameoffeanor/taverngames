@@ -1,5 +1,5 @@
 // Ortak durum, kayıt, geri alma ve küçük yardımcılar.
-import { normId } from './data.js?v=20261201-0050';
+import { normId } from './data.js?v=20261207-1826';
 
 const KEY = 'tg-g3-state';
 export const G = { D: null, S: null };
@@ -95,8 +95,13 @@ export const uid = () => Date.now().toString(36) + Math.random().toString(36).sl
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Sheet metni: <b> etiketlerine izin ver, *METİN* kalın, :reminder: küçük işaret
 export function rich(s) {
-  return esc(s)
-    .replace(/&lt;(\/?)b&gt;/gi, '<$1b>')
+  // Sheet'teki <b>…</b> etiketleri: kapanmamış ya da fazla etiket sayfanın geri kalanını bozmasın diye dengelenir
+  let open = 0;
+  const out = esc(s).replace(/&lt;(\/?)b&gt;/gi, (m, c) => {
+    if (!c) { if (open) return ''; open = 1; return '<b>'; }   // iç içe <b> yok sayılır
+    if (!open) return ''; open = 0; return '</b>';
+  });
+  return (out + (open ? '</b>' : ''))
     .replace(/\*([^*]+)\*/g, '<b>$1</b>')
     .replace(/:reminder:/g, '<i class="rm-g" title="hatırlatıcı"></i>');
 }
