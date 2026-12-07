@@ -631,3 +631,4 @@ body.stepping .botbar { display: none; }
 .phase .sync { max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* uzun uyarılar (sarhoş/zehirli, Fang Gu): sütunlara bölünmeden normal paragraf gibi aksın */
 .rw.imp, .rw.fg { display: inline-block; border-radius: 12px; line-height: 1.4; padding: 4px 10px; }
+.ne-go:disabled { opacity: .35; border-color: var(--line); color: var(--muted); cursor: default; }

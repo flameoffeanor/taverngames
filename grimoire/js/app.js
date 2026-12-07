@@ -1,11 +1,11 @@
 // Giriş noktası: oturum, veri, dört bölüm (Kurulum, Grimoire, Gece Sırası, Diğer) ve tüm pencereler.
-import { loadData, TEAMS, TEAM_TR, TEAM_PL, DIST, GOOD, remTr, parseScript } from './data.js?v=20261207-1852';
+import { loadData, TEAMS, TEAM_TR, TEAM_PL, DIST, GOOD, remTr, parseScript } from './data.js?v=20261207-2203';
 import { G, $, esc, rich, role, icon, bigTok, commit, emit, save, load, subscribe, undo, canUndo, uid, toast, noteAlert,
-  openModal, closeModal, confirmBox, showFull, scriptIds, boardRoles, inPlay, hooks } from './core.js?v=20261207-1852';
-import { arcText, glyphHTML, initBoard, renderBoard, onTap, addRoleToken, ovalSpots, freeSpot, remSpot, colorOf, clockwise, seatOrder, applyHeight, W, H, impairOf, stepNeed, resetZoom } from './board.js?v=20261207-1852';
+  openModal, closeModal, confirmBox, showFull, scriptIds, boardRoles, inPlay, hooks } from './core.js?v=20261207-2203';
+import { arcText, glyphHTML, initBoard, renderBoard, onTap, addRoleToken, ovalSpots, freeSpot, remSpot, colorOf, clockwise, seatOrder, applyHeight, W, H, impairOf, stepNeed, resetZoom } from './board.js?v=20261207-2203';
 
-import { setChatHook, getChat, chatMe, sendChat, enterRoom, leaveToLocal, listRooms, deleteRoom, resumeSession, stopSync, currentRoom, normRoom, tableKey, publishTable, unpublishTable } from './sync.js?v=20261207-1852';
-export const VERSION = '20261207-1852';
+import { setChatHook, getChat, chatMe, sendChat, enterRoom, leaveToLocal, listRooms, deleteRoom, resumeSession, stopSync, currentRoom, normRoom, tableKey, publishTable, unpublishTable } from './sync.js?v=20261207-2203';
+export const VERSION = '20261207-2203';
 const show = id => ['boot', 'login', 'app'].forEach(x => { $(x).hidden = x !== id; });
 const RN = id => role(id).name;
 const tokById = id => G.S.tokens.find(t => t.id === id);
@@ -965,8 +965,9 @@ function renderNight() {
   });
   // Evre geçiş düğmeleri: gündüzse en üstte (hatırlatmaların altında) sonraki gece, gecedeyse en altta sonraki gün
   const ph = curPhase();
-  if (ph.day) rows.unshift(`<button type="button" class="ne-go" data-ph="1">🌙 Gece ${ph.n + 1}'e geç</button>`);
-  else rows.push(`<button type="button" class="ne-go" data-ph="1">☀ Gün ${ph.n}'e geç</button>`);
+  // İkisi de hep yerinde durur (ekran kaymasın); sadece o evrede geçerli olan aktiftir
+  rows.unshift(`<button type="button" class="ne-go" data-ph="1"${ph.day ? '' : ' disabled'}>🌙 Gece ${ph.n + 1}'e geç</button>`);
+  rows.push(`<button type="button" class="ne-go" data-ph="1"${ph.day ? ' disabled' : ''}>☀ Gün ${ph.day ? ph.n + 1 : ph.n}'e geç</button>`);
   const jxs = jinxSection();
   if (rem.length) rows.unshift(`<section class="ne-rems"><h4 class="ne-h">Hatırlatmalar <small>· gece sırası değil</small></h4>${rem.join('')}</section>`);
   if (jxs) rows.unshift(jxs);
@@ -1105,7 +1106,7 @@ function wire() {
       // Gece: en son işaretlenen adım en üstte görünsün. Ondan önce atlanmış (işaretsiz) adım varsa ilk o gösterilir.
       // Hatırlatıcılar/uğursuzluklar kutuları hesaba katılmaz; oyunda olmayan ya da ölü roller atlanmış sayılmaz.
       let t = $(el);
-      const goBtn = pane === 'night' && curPhase().day && $('nightList').querySelector('.ne-go');
+      const goBtn = pane === 'night' && curPhase().day && $('nightList').querySelector('.ne-go:not(:disabled)');
       if (goBtn) t = goBtn;   // gündüz: "Gece N'e geç" en üstte
       else if (pane === 'night') {
         const d = G.S.night.done[G.S.night.tab] || [], last = d[d.length - 1];
@@ -1125,6 +1126,7 @@ function wire() {
   $('nightList').onclick = e => {
     const go = e.target.closest('.ne-go');
     if (go) {
+      if (go.disabled) return;
       const wasDay = curPhase().day;
       phaseStep(1);
       if (!wasDay) document.querySelector('#botbar [data-go^="board"]').click();
