@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Sıra Sende</title>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sıra Sende">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:#000;color:#ddd;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+  body{min-height:100dvh}
+  #app{min-height:100dvh}
+  button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:14px 18px;background:#222;color:#eee}
+  button.primary{background:#eee;color:#000;font-weight:700}
+  button:disabled{opacity:.4}
+  input{font:inherit;background:#111;color:#eee;border:1px solid #333;border-radius:12px;padding:14px;width:100%}
+  input:focus{outline:2px solid #666}
+  .home,.lobby{max-width:440px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 20px 40px;display:flex;flex-direction:column;gap:16px}
+  h1{font-size:30px;letter-spacing:.5px}
+  .sub{color:#888;font-size:14px;margin-top:-10px}
+  label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#999}
+  .sw{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .sw button{aspect-ratio:1;border-radius:50%;padding:0;border:3px solid transparent}
+  .sw button.on{border-color:#fff;box-shadow:0 0 0 2px #000 inset}
+  .chk{display:flex;gap:10px;align-items:center;font-size:14px;color:#aaa}
+  .chk input{width:20px;height:20px}
+  .or{text-align:center;color:#555;font-size:13px}
+  .joinrow{display:flex;gap:10px}
+  .joinrow input{text-transform:uppercase;letter-spacing:6px;text-align:center;font-size:20px;font-weight:700}
+  .tip{color:#666;font-size:13px;line-height:1.5}
+  .err{color:#ff6b6b;font-size:14px;min-height:1em}
+  .code{font-size:48px;font-weight:800;letter-spacing:10px;text-align:center}
+  .qr{background:#fff;border-radius:12px;padding:10px;width:200px;margin:0 auto}
+  .qr svg{width:100%;height:auto;display:block}
+  .plist{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .plist li{display:flex;align-items:center;gap:10px;background:#111;border-radius:12px;padding:10px 12px}
+  .dot{width:18px;height:18px;border-radius:50%;flex:none}
+  .plist .nm{flex:1;font-weight:600}
+  .plist .off{color:#777;font-size:12px}
+  .plist button{padding:6px 10px;font-size:14px}
+  .muted{color:#888;font-size:14px;text-align:center}
+  .status{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:#c66;pointer-events:none;padding:0 20px}
+
+  /* oyun ekranı */
+  .idle{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;user-select:none;-webkit-user-select:none}
+  .idle .whose{font-size:20px;font-weight:700;opacity:.35}
+  .idle .next{font-size:14px;color:#fff;opacity:.3}
+  .idle .undo{background:transparent;border:1px solid #333;color:#888;font-size:14px;padding:10px 16px}
+  .warn{font-size:12px;color:#c66;opacity:.8;padding:0 30px;text-align:center}
+  .active{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}
+  .active .lbl{font-size:22px;font-weight:800;letter-spacing:4px;opacity:.85}
+  .active .big{font-size:56px;font-weight:900;text-align:center;padding:0 16px;word-break:break-word}
+  .active .hint{font-size:14px;opacity:.7;margin-top:18px}
+  .active .fill{position:absolute;left:0;bottom:0;height:0;width:100%;background:rgba(0,0,0,.28);pointer-events:none}
+  .active.holding .fill{height:100%;transition:height var(--hold) linear}
+  .menubtn{position:fixed;top:calc(8px + env(safe-area-inset-top));right:8px;width:48px;height:48px;padding:0;border-radius:50%;background:transparent;color:#fff;font-size:26px;opacity:.25;z-index:5}
+  .active ~ .menubtn{opacity:.6}
+  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:10;display:flex;flex-direction:column;justify-content:flex-end}
+  .sheet .in{background:#151515;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;max-height:90dvh;overflow:auto}
+  .sheet .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sheet h3{font-size:14px;color:#888;font-weight:600}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+const COLORS=[
+  ['Kırmızı','#e53935'],['Turuncu','#fb8c00'],['Sarı','#fdd835'],['Yeşil','#43a047'],['Turkuaz','#00acc1'],
+  ['Mavi','#1e88e5'],['Mor','#8e24aa'],['Pembe','#ec407a'],['Beyaz','#f5f5f5'],['Kahve','#8d6e63']
+];
+const PREFIX='sirasende-v1-';
+const ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const HOLD_MS=600, UNDO_MS=8000, H12=12*3600e3;
+
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const ls={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+function rid(n,a='abcdefghijklmnopqrstuvwxyz0123456789'){let s='';for(const x of crypto.getRandomValues(new Uint8Array(n)))s+=a[x%a.length];return s}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fgFor(hex){const n=parseInt(hex.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>160?'#000':'#fff'}
+
+let me=Object.assign({pid:rid(12),name:'',color:COLORS[0][1],beep:true},ls.get('ss_me',{}));
+ls.set('ss_me',me);
+
+let view='home', role=null, code=null, peer=null, hostConn=null, connStart=0, lastSeen=0;
+let conns=new Map(), state=null, hist=[], netStatus='', menuOpen=false, homeErr='', prefillCode='';
+let wl=null, wlOn=false, wasMyTurn=false, actx=null, lastKey='', undoTimer=null;
+
+/* ---------- ekranı açık tutma ---------- */
+async function keepAwake(){
+  if(!('wakeLock' in navigator)||document.visibilityState!=='visible')return;
+  if(wl&&!wl.released){wlOn=true;return}
+  try{
+    wl=await navigator.wakeLock.request('screen');wlOn=true;
+    wl.addEventListener('release',()=>{wlOn=false;render()});
+  }catch(e){wlOn=false}
+  render();
+}
+document.addEventListener('pointerdown',()=>{
+  if(view==='table')keepAwake();
+  if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  else if(actx.state==='suspended')actx.resume().catch(()=>{});
+},{capture:true});
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible')return;
+  if(view==='table')keepAwake();
+  if(role==='client'&&!(hostConn&&hostConn.open))scheduleReconnect(0);
+  if(role==='host'&&peer){if(peer.destroyed)openHostPeer();else if(peer.disconnected)peer.reconnect()}
+});
+
+function alertTurn(){
+  try{navigator.vibrate&&navigator.vibrate([180,80,180])}catch(e){}
+  if(me.beep&&actx){try{
+    actx.resume();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();
+    o.frequency.value=880;o.connect(g);g.connect(actx.destination);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.3,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.35);
+    o.start(t);o.stop(t+0.4);
+  }catch(e){}}
+}
+
+/* ---------- oyun mantığı (yalnızca kurucuda çalışır) ---------- */
+const find=pid=>state.players.find(p=>p.pid===pid);
+const curPlayer=()=>state&&state.players[state.turn];
+const isMyTurn=()=>!!(state&&state.phase==='game'&&curPlayer()&&curPlayer().pid===me.pid);
+function nextIdx(i){const n=state.players.length;return ((i+state.dir)%n+n)%n}
+
+function upsertPlayer(pid,name,color,online){
+  const p=find(pid);
+  if(p){p.name=name;p.color=color;p.online=online}
+  else state.players.push({pid,name,color,online});
+}
+function act(type,by,arg){
+  const s=state,n=s.players.length;
+  const curPid=n?s.players[s.turn]&&s.players[s.turn].pid:null;
+  const reindex=()=>{const i=s.players.findIndex(p=>p.pid===curPid);s.turn=i<0?0:i;if(s.turn>=s.players.length)s.turn=0};
+  switch(type){
+    case 'pass':
+      if(s.phase!=='game'||!n)return;
+      if(by!=='*'&&curPid!==by)return;
+      hist.push(s.turn);if(hist.length>50)hist.shift();
+      s.lastPass={pid:curPid,at:Date.now()};
+      s.turn=nextIdx(s.turn);break;
+    case 'undo':{
+      if(!hist.length)return;
+      const ok=by===me.pid&&role==='host'||(s.lastPass&&s.lastPass.pid===by&&Date.now()-s.lastPass.at<UNDO_MS);
+      if(!ok)return;
+      s.turn=Math.min(hist.pop(),n-1);s.lastPass=null;break;}
+    case 'reverse':s.dir*=-1;break;
+    case 'start':if(!n)return;s.phase='game';s.turn=0;s.dir=1;s.lastPass=null;hist=[];break;
+    case 'lobby':s.phase='lobby';s.lastPass=null;hist=[];break;
+    case 'up':case 'down':{
+      const i=s.players.findIndex(p=>p.pid===arg),j=type==='up'?i-1:i+1;
+      if(i<0||j<0||j>=n)return;[s.players[i],s.players[j]]=[s.players[j],s.players[i]];reindex();hist=[];break;}
+    case 'remove':{
+      if(arg===me.pid)return;
+      s.players=s.players.filter(p=>p.pid!==arg);
+      const c=conns.get(arg);if(c){try{c.send({t:'kicked'});setTimeout(()=>c.close(),300)}catch(e){}conns.delete(arg)}
+      reindex();hist=[];break;}
+    default:return;
+  }
+  commit();
+}
+function commit(){saveHost();broadcast();render()}
+function saveHost(){ls.set('ss_host',{code,state,hist,at:Date.now()})}
+function broadcast(){const m={t:'state',state};for(const c of conns.values())if(c.open)try{c.send(m)}catch(e){}}
+function doAct(type,arg){
+  if(role==='host')act(type,me.pid,arg);
+  else if(hostConn&&hostConn.open)try{hostConn.send({t:type,pid:me.pid})}catch(e){}
+}
+
+/* ---------- ağ: kurucu ---------- */
+function startHost(saved){
+  role='host';view='table';
+  code=saved?saved.code:Array.from({length:4},()=>ALPH[crypto.getRandomValues(new Uint8Array(1))[0]%ALPH.length]).join('');
+  state=saved?saved.state:{phase:'lobby',players:[],turn:0,dir:1,lastPass:null};
+  hist=saved&&saved.hist||[];
+  state.players.forEach(p=>{if(p.pid!==me.pid)p.online=false});
+  upsertPlayer(me.pid,me.name,me.color,true);
+  setUrl();saveHost();openHostPeer();keepAwake();render();
+}
+function openHostPeer(){
+  if(peer)try{peer.destroy()}catch(e){}
+  netStatus='Masa açılıyor…';render();
+  const p=peer=new Peer(PREFIX+code,{debug:0});
+  p.on('open',()=>{if(peer!==p)return;netStatus='';render()});
+  p.on('connection',c=>{
+    c.on('data',d=>hostOnData(c,d));
+    c.on('close',()=>hostOnClose(c));
+    c.on('error',()=>hostOnClose(c));
+  });
+  p.on('disconnected',()=>{
+    if(peer!==p||p.destroyed)return;
+    setTimeout(()=>{if(peer===p&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch(e){}},2000);
+  });
+  p.on('error',e=>{
+    if(peer!==p)return;
+    if(e.type==='unavailable-id'){netStatus='Masa kodu sunucuda hâlâ meşgul, tekrar deneniyor…';render();setTimeout(()=>{if(peer===p&&role==='host')openHostPeer()},5000)}
+    else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){
+      netStatus='Sunucuya ulaşılamıyor, tekrar deneniyor… (oyun bağlı telefonlarla sürer)';render();
+      setTimeout(()=>{if(peer!==p||role!=='host')return;if(p.destroyed)openHostPeer();else if(p.disconnected)try{p.reconnect()}catch(x){}},4000);
+    }
+  });
+}
+function hostOnData(c,d){
+  if(!d||typeof d!=='object')return;
+  if(d.t==='join'){
+    c.pid=d.pid;const old=conns.get(d.pid);
+    if(old&&old!==c)try{old.close()}catch(e){}
+    conns.set(d.pid,c);
+    upsertPlayer(d.pid,String(d.name||'?').slice(0,14),/^#[0-9a-f]{6}$/i.test(d.color)?d.color:'#888888',true);
+    commit();
+  }else if(c.pid&&['pass','undo'].includes(d.t)){act(d.t,c.pid)}
+}
+function hostOnClose(c){
+  if(c.pid&&conns.get(c.pid)===c){conns.delete(c.pid);const p=find(c.pid);if(p){p.online=false;commit()}}
+}
+setInterval(()=>{if(role==='host')for(const c of conns.values())if(c.open)try{c.send({t:'ping'})}catch(e){}},10000);
+
+/* ---------- ağ: oyuncu ---------- */
+let rcTimer=null;
+function startClient(c){
+  role='client';view='table';code=c;state=null;
+  ls.set('ss_last',{code,at:Date.now()});
+  setUrl();openClientPeer();keepAwake();render();
+}
+function scheduleReconnect(ms){clearTimeout(rcTimer);rcTimer=setTimeout(()=>{rcTimer=null;if(role==='client')openClientPeer()},ms)}
+function openClientPeer(){
+  if(!peer||peer.destroyed){
+    const p=peer=new Peer({debug:0});
+    netStatus='Bağlanıyor…';render();
+    p.on('open',()=>{if(peer===p)connectHost()});
+    p.on('disconnected',()=>{setTimeout(()=>{if(peer===p&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch(e){}},2000)});
+    p.on('error',e=>{
+      if(peer!==p||role!=='client')return;
+      if(e.type==='peer-unavailable'){netStatus='Masa bulunamadı — kurucunun telefonu açık ve uygulamada mı? Tekrar deneniyor…';render();scheduleReconnect(4000)}
+      else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){netStatus='Sunucuya ulaşılamıyor, tekrar deneniyor…';render();scheduleReconnect(4000)}
+    });
+  }else if(peer.open)connectHost();
+  else if(peer.disconnected)try{peer.reconnect()}catch(e){}
+}
+function connectHost(){
+  if(hostConn)try{hostConn.close()}catch(e){}
+  if(!state)netStatus='Masaya bağlanıyor…';
+  render();
+  const c=hostConn=peer.connect(PREFIX+code,{reliable:true});connStart=Date.now();
+  c.on('open',()=>{
+    if(hostConn!==c)return;netStatus='';lastSeen=Date.now();
+    c.send({t:'join',pid:me.pid,name:me.name,color:me.color});render();
+  });
+  c.on('data',d=>{
+    if(hostConn!==c||!d)return;lastSeen=Date.now();
+    if(d.t==='state'){state=d.state;render()}
+    else if(d.t==='kicked'){leave(true,'Kurucu seni masadan çıkardı.')}
+  });
+  const lost=()=>{if(hostConn!==c)return;hostConn=null;if(role!=='client')return;netStatus='Bağlantı koptu, yeniden bağlanıyor…';render();scheduleReconnect(1500)};
+  c.on('close',lost);c.on('error',lost);
+}
+setInterval(()=>{
+  if(role!=='client'||rcTimer)return;
+  const now=Date.now();
+  if(hostConn&&hostConn.open&&now-lastSeen>25000){const c=hostConn;hostConn=null;try{c.close()}catch(e){}netStatus='Bağlantı koptu, yeniden bağlanıyor…';render();scheduleReconnect(0)}
+  else if(hostConn&&!hostConn.open&&now-connStart>15000){hostConn=null;scheduleReconnect(0)}
+  else if(!hostConn)scheduleReconnect(0);
+},5000);
+
+/* ---------- genel ---------- */
+function setUrl(){try{history.replaceState(null,'','?masa='+code)}catch(e){}}
+function leave(closeTable,msg){
+  if(role==='host'&&closeTable){for(const c of conns.values())try{c.close()}catch(e){}ls.del('ss_host')}
+  if(role==='client')ls.del('ss_last');
+  clearTimeout(rcTimer);rcTimer=null;
+  const p=peer;peer=null;hostConn=null;if(p)try{p.destroy()}catch(e){}
+  conns=new Map();role=null;state=null;code=null;view='home';menuOpen=false;netStatus='';homeErr=msg||'';
+  if(wl)try{wl.release()}catch(e){}
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  render(true);
+}
+function qrSvg(url){
+  if(typeof qrcode!=='function')return '';
+  try{const q=qrcode(0,'M');q.addData(url);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return ''}
+}
+const joinUrl=()=>location.origin+location.pathname+'?masa='+code;
+
+/* ---------- çizim ---------- */
+function render(force){
+  if(role&&view==='table'){
+    const mine=isMyTurn();
+    if(mine&&!wasMyTurn&&state.phase==='game')alertTurn();
+    wasMyTurn=mine;
+  }
+  const lp=state&&state.lastPass;
+  const undoOpen=!!(lp&&lp.pid===me.pid&&Date.now()-lp.at<UNDO_MS);
+  if(undoOpen){clearTimeout(undoTimer);undoTimer=setTimeout(()=>render(),UNDO_MS-(Date.now()-lp.at)+50)}
+  const key=JSON.stringify([view,role,code,state,netStatus,menuOpen,wlOn,undoOpen,homeErr]);
+  if(!force&&key===lastKey)return;
+  lastKey=key;
+  if(view==='home')return renderHome();
+  if(!state){app.innerHTML=`<div class="idle"><div class="muted">${esc(netStatus||'Bağlanıyor…')}</div><button id="lv" class="undo">Vazgeç</button></div>`;$('#lv').onclick=()=>leave(false);return}
+  if(state.phase==='lobby')renderLobby();else renderGame(undoOpen);
+}
+
+function swatches(){
+  return COLORS.map(([n,h])=>`<button aria-label="${n}" data-c="${h}" class="${h===me.color?'on':''}" style="background:${h}"></button>`).join('');
+}
+function renderHome(){
+  const h=ls.get('ss_host',null),l=ls.get('ss_last',null),now=Date.now();
+  const resume=[];
+  if(h&&now-h.at<H12)resume.push(`<button id="rh">Kurduğun masaya dön (${esc(h.code)})</button>`);
+  if(l&&now-l.at<H12&&(!h||h.code!==l.code))resume.push(`<button id="rc">Son masaya dön (${esc(l.code)})</button>`);
+  app.innerHTML=`<div class="home">
+    <h1>Sıra Sende</h1>
+    <div class="sub">Sıranı bitir, sıradakinin telefonu yansın.</div>
+    <label class="f">Adın<input id="nm" maxlength="14" autocomplete="off" value="${esc(me.name)}" placeholder="ör. Burak"></label>
+    <label class="f">Rengin</label>
+    <div class="sw" id="sw">${swatches()}</div>
+    <label class="chk"><input type="checkbox" id="bp" ${me.beep?'checked':''}> Sıra gelince bip sesi</label>
+    <div class="err" id="er">${esc(homeErr)}</div>
+    ${resume.join('')}
+    <button id="cr" class="primary">Masa kur</button>
+    <div class="or">ya da koda katıl</div>
+    <div class="joinrow"><input id="cd" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="KOD" value="${esc(prefillCode)}"><button id="jn" class="primary">Katıl</button></div>
+    <p class="tip">Masaya koymadan önce ekran parlaklığını en düşüğe al. Sıra sende değilken ekran simsiyah kalır, OLED ekranlarda bu neredeyse hiç pil yemez. Uygulama açıkken telefon kilitlenmez.</p>
+  </div>`;
+  const saveMe=()=>{me.name=$('#nm').value.trim().slice(0,14);me.beep=$('#bp').checked;ls.set('ss_me',me)};
+  $('#sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;me.color=b.dataset.c;saveMe();$('#sw').innerHTML=swatches()};
+  $('#nm').oninput=saveMe;$('#bp').onchange=saveMe;
+  const ready=()=>{
+    saveMe();
+    if(!me.name){$('#er').textContent='Önce adını yaz.';$('#nm').focus();return false}
+    if(typeof Peer!=='function'){$('#er').textContent='Bağlantı kitaplığı yüklenemedi. İnternetini kontrol edip sayfayı yenile.';return false}
+    homeErr='';return true;
+  };
+  $('#cr').onclick=()=>{if(ready()){ls.del('ss_host');startHost(null)}};
+  $('#jn').onclick=()=>{const c=$('#cd').value.trim().toUpperCase();if(!ready())return;if(!/^[A-Z0-9]{4}$/.test(c)){$('#er').textContent='Kod 4 karakter olmalı.';return}startClient(c)};
+  $('#cd').onkeydown=e=>{if(e.key==='Enter')$('#jn').click()};
+  if($('#rh'))$('#rh').onclick=()=>{if(ready())startHost(ls.get('ss_host',null))};
+  if($('#rc'))$('#rc').onclick=()=>{if(ready())startClient(l.code)};
+}
+
+function playerList(editable){
+  return `<ul class="plist">${state.players.map((p,i)=>`<li>
+    <span class="dot" style="background:${p.color}"></span>
+    <span class="nm">${i+1}. ${esc(p.name)}${p.pid===me.pid?' (sen)':''}</span>
+    ${p.online?'':'<span class="off">bağlı değil</span>'}
+    ${editable?`<button data-a="up" data-p="${p.pid}" ${i===0?'disabled':''}>▲</button><button data-a="down" data-p="${p.pid}" ${i===state.players.length-1?'disabled':''}>▼</button>${p.pid!==me.pid?`<button data-a="remove" data-p="${p.pid}">✕</button>`:''}`:''}
+  </li>`).join('')}</ul>`;
+}
+function bindListActions(root){
+  root.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a,me.pid,b.dataset.p));
+}
+function renderLobby(){
+  const host=role==='host';
+  app.innerHTML=`<div class="lobby">
+    <div class="muted">Masa kodu</div>
+    <div class="code">${esc(code)}</div>
+    <div class="qr">${qrSvg(joinUrl())}</div>
+    <div class="muted">Diğerleri QR'ı okutsun ya da kodu girsin.</div>
+    ${playerList(host)}
+    ${host?`<button id="st" class="primary" ${state.players.length<1?'disabled':''}>Oyunu başlat</button><div class="muted">Sıra, listedeki sırayla döner. Oyuncuları ▲▼ ile diz.</div>`
+          :`<div class="muted">Kurucu başlatınca oyun başlayacak.</div>`}
+    <button id="lv">${host?'Masayı kapat':'Masadan çık'}</button>
+  </div>${netStatus?`<div class="status">${esc(netStatus)}</div>`:''}`;
+  if(host){bindListActions(app);$('#st').onclick=()=>act('start',me.pid)}
+  $('#lv').onclick=()=>leave(true);
+}
+
+let holdTimer=null;
+function renderGame(undoOpen){
+  const cur=curPlayer(),mine=isMyTurn(),host=role==='host';
+  const nxt=state.players.length>1?state.players[nextIdx(state.turn)]:null;
+  const warn=!wlOn?`<div class="warn">${'wakeLock' in navigator?'Ekranın açık kalması için bir kez dokun.':'Bu tarayıcı ekranı açık tutamıyor; otomatik kilidi geçici olarak kapat.'}</div>`:'';
+  let main;
+  if(mine){
+    main=`<div class="active" id="ac" style="background:${me.color};color:${fgFor(me.color)};--hold:${HOLD_MS}ms">
+      <div class="lbl">SIRA SENDE</div><div class="big">${esc(me.name)}</div>
+      <div class="hint">Sıranı bitirmek için basılı tut</div><div class="fill"></div></div>`;
+  }else{
+    main=`<div class="idle">
+      ${cur?`<div class="whose" style="color:${cur.color}">Sıra: ${esc(cur.name)}</div>`:''}
+      ${nxt&&nxt.pid===me.pid?'<div class="next">Sıradaki sensin</div>':''}
+      ${undoOpen?'<button class="undo" id="ud">Yanlışlıkla mı bastın? Geri al</button>':''}
+      ${warn}</div>`;
+  }
+  const menu=menuOpen?`<div class="sheet" id="sh"><div class="in">
+    ${host?`<h3>Kurucu</h3>
+      <div class="row"><button data-m="undo">↶ Geri al</button><button data-m="skip">Sırayı ilerlet ⏭</button></div>
+      <div class="row"><button data-m="reverse">Yönü çevir ${state.dir===1?'↻':'↺'}</button><button data-m="lobby">Lobiye dön</button></div>
+      <h3>Oyuncular</h3>${playerList(true)}`:''}
+    <h3>Masa kodu: ${esc(code)}</h3><div class="qr">${qrSvg(joinUrl())}</div>
+    <button data-m="leave">${host?'Masayı kapat':'Masadan çık'}</button>
+    <button data-m="close" class="primary">Kapat</button>
+  </div></div>`:'';
+  app.innerHTML=main+`<button class="menubtn" id="mb" aria-label="Menü">⋯</button>`+menu+(netStatus?`<div class="status">${esc(netStatus)}</div>`:'');
+  $('#mb').onclick=e=>{e.stopPropagation();menuOpen=true;render()};
+  if($('#ud'))$('#ud').onclick=()=>doAct('undo');
+  if(menuOpen){
+    const sh=$('#sh');
+    sh.onclick=e=>{if(e.target===sh){menuOpen=false;render()}};
+    bindListActions(sh);
+    sh.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
+      const m=b.dataset.m;
+      if(m==='close'){menuOpen=false;render();return}
+      if(m==='leave'){leave(true);return}
+      if(m==='skip')act('pass','*');else act(m,me.pid);
+      if(m==='lobby'){menuOpen=false;render()}
+    });
+  }
+  const ac=$('#ac');
+  if(ac){
+    const cancel=()=>{clearTimeout(holdTimer);holdTimer=null;ac.classList.remove('holding')};
+    ac.addEventListener('pointerdown',e=>{
+      e.preventDefault();cancel();
+      void ac.offsetWidth;ac.classList.add('holding');
+      holdTimer=setTimeout(()=>{holdTimer=null;try{navigator.vibrate&&navigator.vibrate(40)}catch(x){}doAct('pass')},HOLD_MS);
+    });
+    ['pointerup','pointercancel','pointerleave'].forEach(t=>ac.addEventListener(t,cancel));
+    ac.addEventListener('contextmenu',e=>e.preventDefault());
+  }
+}
+
+/* ---------- açılış ---------- */
+(function boot(){
+  const q=(new URLSearchParams(location.search).get('masa')||'').toUpperCase();
+  const h=ls.get('ss_host',null),now=Date.now();
+  const peerOk=typeof Peer==='function';
+  if(q&&h&&h.code===q&&now-h.at<H12&&me.name&&peerOk)return startHost(h);
+  if(q&&me.name&&peerOk)return startClient(q);
+  prefillCode=q;
+  render(true);
+})();
+
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
