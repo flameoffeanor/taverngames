@@ -1,11 +1,11 @@
 // Giriş noktası: oturum, veri, dört bölüm (Kurulum, Grimoire, Gece Sırası, Diğer) ve tüm pencereler.
-import { loadData, TEAMS, TEAM_TR, TEAM_PL, DIST, GOOD, remTr, parseScript } from './data.js?v=20261207-2203';
+import { loadData, TEAMS, TEAM_TR, TEAM_PL, DIST, GOOD, remTr, parseScript } from './data.js?v=20261207-2211';
 import { G, $, esc, rich, role, icon, bigTok, commit, emit, save, load, subscribe, undo, canUndo, uid, toast, noteAlert,
-  openModal, closeModal, confirmBox, showFull, scriptIds, boardRoles, inPlay, hooks } from './core.js?v=20261207-2203';
-import { arcText, glyphHTML, initBoard, renderBoard, onTap, addRoleToken, ovalSpots, freeSpot, remSpot, colorOf, clockwise, seatOrder, applyHeight, W, H, impairOf, stepNeed, resetZoom } from './board.js?v=20261207-2203';
+  openModal, closeModal, confirmBox, showFull, scriptIds, boardRoles, inPlay, hooks } from './core.js?v=20261207-2211';
+import { arcText, glyphHTML, initBoard, renderBoard, onTap, addRoleToken, ovalSpots, freeSpot, remSpot, colorOf, clockwise, seatOrder, applyHeight, W, H, impairOf, stepNeed, resetZoom } from './board.js?v=20261207-2211';
 
-import { setChatHook, getChat, chatMe, sendChat, enterRoom, leaveToLocal, listRooms, deleteRoom, resumeSession, stopSync, currentRoom, normRoom, tableKey, publishTable, unpublishTable } from './sync.js?v=20261207-2203';
-export const VERSION = '20261207-2203';
+import { setChatHook, getChat, chatMe, sendChat, enterRoom, leaveToLocal, listRooms, deleteRoom, resumeSession, stopSync, currentRoom, normRoom, tableKey, publishTable, unpublishTable } from './sync.js?v=20261207-2211';
+export const VERSION = '20261207-2211';
 const show = id => ['boot', 'login', 'app'].forEach(x => { $(x).hidden = x !== id; });
 const RN = id => role(id).name;
 const tokById = id => G.S.tokens.find(t => t.id === id);
@@ -176,6 +176,7 @@ function jinxes() {
 }
 const jxText = j => j.tr ? rich(j.tr) : `<span class="en-tag" title="Sheet'te Türkçesi yok">EN</span>${rich(j.en)}`;
 const jxRow = (j, on) => `<div class="jx${on ? ' on' : ''}"><span class="jx-ics">${icon(j.a, 'ic')}${icon(j.b, 'ic')}</span><div><b class="ne-t">${esc(RN(j.a))} <i>⚡</i> ${esc(RN(j.b))}</b><p>${jxText(j)}</p></div></div>`;
+document.addEventListener('click', e => { const c = e.target.closest('#stepper .ne-card'); if (c) { e.stopPropagation(); showInfo(c.dataset.info); } }, true);
 // "Script'te olup tablada olmayanlar" açık/kapalı: kullanıcı değiştirdiyse yeniden çizimde korunur
 let jxOpen = null;
 document.addEventListener('click', e => { const sm = e.target.closest('.jx-more > summary'); if (sm) jxOpen = !sm.parentNode.open; }, true);
@@ -247,6 +248,9 @@ function remChips(mine) {
 function impBanner(mine) {
   return mine.flatMap(t => impairOf(t).map(i => `<div class="st-imp"><b>⚠ ${t.name ? esc(t.name) + ' ' : ''}${i.kind.toLocaleUpperCase('tr')}</b>${i.src && i.src !== 'drunk' ? ` <small>(${esc(RN(i.src))} yüzünden)</small>` : ''} <span>Bilgi yanlış olabilir, yeteneği çalışmaz.</span></div>`)).join('');
 }
+// Minyon/İblis bilgisi adımlarında hızlı kart düğmeleri (Bilgi kartlarındakinin aynısını açar)
+const STRUCT_CARDS = { minioninfo: [['demon', 'Bu İblis']], demoninfo: [['bluffs', 'Blöfleri göster']] };
+const structCards = id => (STRUCT_CARDS[id] || []).map(([k, t]) => `<button type="button" class="btn info ${(INFOS.find(x => x[0] === k) || [])[2] || ""} ne-card" data-info="${k}">${esc(t)}</button>`).join('');
 function renderStep() {
   const steps = nightSteps(), S = G.S, tab = S.night.tab;
   STEP.i = Math.max(0, Math.min(STEP.i, steps.length - 1));
@@ -266,7 +270,7 @@ function renderStep() {
   } else if (st.k === 'struct') {
     const [nm, txt] = STRUCT[st.id];
     turn = toks.filter(t => !t.st && ['minion', 'demon'].includes(role(t.role).team)).map(t => t.id);
-    body = `<div class="sp-head"><span class="ne-ic s-${st.id}"></span><h2>${nm}</h2></div><div class="sp-scroll"><p class="st-txt">${esc(txt)}</p></div>`;
+    body = `<div class="sp-head"><span class="ne-ic s-${st.id}"></span><h2>${nm}</h2></div><div class="sp-scroll"><p class="st-txt">${esc(txt)}</p>${STRUCT_CARDS[st.id] ? `<div class="ne-cards">${structCards(st.id)}</div>` : ''}</div>`;
     skip = true;
   } else if (st.k === 'dawn') {
     const deaths = (S.log || []).filter(e => e.ph === ph && e.k === 'death');
@@ -915,7 +919,7 @@ function renderNight() {
     if (STRUCT[id]) {
       const [nm, txt] = STRUCT[id];
       const dim = (id === 'minioninfo' || id === 'demoninfo') && players < 7;
-      rows.push(`<div class="ne struct${done.has(id) ? ' done' : ''}${dim ? ' dim' : ''}" data-k="${id}"><span class="ne-ic s-${id}"></span><div><b class="ne-t">${nm}</b><p>${esc(txt)}</p></div></div>`);
+      rows.push(`<div class="ne struct${done.has(id) ? ' done' : ''}${dim ? ' dim' : ''}" data-k="${id}"><span class="ne-ic s-${id}"></span><div><b class="ne-t">${nm}</b><p>${esc(txt)}</p>${STRUCT_CARDS[id] ? `<div class="ne-cards">${structCards(id)}</div>` : ''}</div></div>`);
       continue;
     }
     const txt = tab === 'first' ? role(id).first : role(id).other;
@@ -1124,6 +1128,7 @@ function wire() {
   $('phNow').onclick = openLog;
   $('bNightReset').onclick = () => commit(S => { S.night.done[S.night.tab] = []; }, true);
   $('nightList').onclick = e => {
+    const ci = e.target.closest('.ne-card'); if (ci) return showInfo(ci.dataset.info);
     const go = e.target.closest('.ne-go');
     if (go) {
       if (go.disabled) return;
