@@ -1,10 +1,11 @@
 // Grimoire tablası: simgelerin çizimi, sürükleme, ızgaraya yapışma, kilit.
 // Konumlar tabla genişliğine oranla saklanır (x, y = merkez / genişlik), böylece ekran boyu değişince düzen korunur.
-import { G, $, esc, role, icon, commit, save, uid, syncNow } from './core.js?v=20261207-2211';
-import { remTr } from './data.js?v=20261207-2211';
+import { G, $, esc, role, icon, commit, save, uid, syncNow } from './core.js?v=20261207-2234';
+import { remTr } from './data.js?v=20261207-2234';
 
 // Simge boyu tabla genişliğine göre ölçeklenir (telefon ≈ 60px, tablet ≈ 90px), ayar kaydırıcısı bunu çarpar
-const base = () => Math.min(92, Math.max(56, W() * 0.16));
+// Token boyu tabla genişliğine oranlı: telefonda ve tablette dizilim aynı görünür
+const base = () => W() * 0.16;
 export const roleSize = () => Math.round(base() * G.S.board.roleScale);
 export const remSize = () => Math.round(base() * 0.68 * G.S.board.remScale);
 const sizeOf = t => (t.kind === 'rem' ? remSize() : roleSize());
