@@ -1,11 +1,11 @@
 // Giriş noktası: oturum, veri, dört bölüm (Kurulum, Grimoire, Gece Sırası, Diğer) ve tüm pencereler.
-import { loadData, TEAMS, TEAM_TR, TEAM_PL, DIST, GOOD, remTr, parseScript } from './data.js?v=20261207-1839';
+import { loadData, TEAMS, TEAM_TR, TEAM_PL, DIST, GOOD, remTr, parseScript } from './data.js?v=20261207-1845';
 import { G, $, esc, rich, role, icon, bigTok, commit, emit, save, load, subscribe, undo, canUndo, uid, toast, noteAlert,
-  openModal, closeModal, confirmBox, showFull, scriptIds, boardRoles, inPlay, hooks } from './core.js?v=20261207-1839';
-import { arcText, glyphHTML, initBoard, renderBoard, onTap, addRoleToken, ovalSpots, freeSpot, remSpot, colorOf, clockwise, seatOrder, applyHeight, W, H, impairOf, stepNeed, resetZoom } from './board.js?v=20261207-1839';
+  openModal, closeModal, confirmBox, showFull, scriptIds, boardRoles, inPlay, hooks } from './core.js?v=20261207-1845';
+import { arcText, glyphHTML, initBoard, renderBoard, onTap, addRoleToken, ovalSpots, freeSpot, remSpot, colorOf, clockwise, seatOrder, applyHeight, W, H, impairOf, stepNeed, resetZoom } from './board.js?v=20261207-1845';
 
-import { setChatHook, getChat, chatMe, sendChat, enterRoom, leaveToLocal, listRooms, deleteRoom, resumeSession, stopSync, currentRoom, normRoom, tableKey, publishTable, unpublishTable } from './sync.js?v=20261207-1839';
-export const VERSION = '20261207-1839';
+import { setChatHook, getChat, chatMe, sendChat, enterRoom, leaveToLocal, listRooms, deleteRoom, resumeSession, stopSync, currentRoom, normRoom, tableKey, publishTable, unpublishTable } from './sync.js?v=20261207-1845';
+export const VERSION = '20261207-1845';
 const show = id => ['boot', 'login', 'app'].forEach(x => { $(x).hidden = x !== id; });
 const RN = id => role(id).name;
 const tokById = id => G.S.tokens.find(t => t.id === id);
@@ -1102,7 +1102,9 @@ function wire() {
       // Gece: en son işaretlenen adım en üstte görünsün. Ondan önce atlanmış (işaretsiz) adım varsa ilk o gösterilir.
       // Hatırlatıcılar/uğursuzluklar kutuları hesaba katılmaz; oyunda olmayan ya da ölü roller atlanmış sayılmaz.
       let t = $(el);
-      if (pane === 'night') {
+      const goBtn = pane === 'night' && curPhase().day && $('nightList').querySelector('.ne-go');
+      if (goBtn) t = goBtn;   // gündüz: "Gece N'e geç" en üstte
+      else if (pane === 'night') {
         const d = G.S.night.done[G.S.night.tab] || [], last = d[d.length - 1];
         const rows = [...$('nightList').querySelectorAll(':scope > [data-k]')];
         const li = last ? rows.findIndex(r => r.dataset.k === last) : -1;
@@ -1122,8 +1124,7 @@ function wire() {
     if (go) {
       const wasDay = curPhase().day;
       phaseStep(1);
-      if (wasDay) setTimeout(() => { const y = $('secNight').getBoundingClientRect().top + window.scrollY - $('top').offsetHeight - 8; window.scrollTo({ top: y, behavior: 'smooth' }); }, 30);
-      else document.querySelector('#botbar [data-go^="board"]').click();
+      if (!wasDay) document.querySelector('#botbar [data-go^="board"]').click();
       return;
     }
     const row = e.target.closest('[data-k]'); if (!row) return;
