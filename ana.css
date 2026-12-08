@@ -78,8 +78,12 @@ body.ana{background:radial-gradient(ellipse 80% 40% at 50% -6%,#3a2414 0%,transp
 .raf img:hover{transform:translateY(-8px) rotate(0)}
 .raf-sayi{margin-left:16px;display:flex;flex-direction:column;line-height:1;color:var(--muted);font-size:.8rem;font-weight:600}
 .raf-sayi b{font:700 2rem/1 'Texturina',Georgia,serif;color:var(--c)}
-.kareler{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px;max-width:420px}
-.kareler img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:3px;border:1px solid rgba(255,255,255,.1)}
+
+/* Kutu: masa fotoğrafı açık renkli; yazı tarafına koyu perde */
+.b-kutu .bolum-foto img{filter:brightness(.55) saturate(.85)}
+.b-kutu .bolum-foto::after{content:"";position:absolute;inset:0;background:linear-gradient(to left,rgba(11,8,7,.92) 0,rgba(11,8,7,.55) 45%,rgba(11,8,7,.1) 80%)}
+.b-kutu .bolum-yazi>p:not(.gun){color:#e8dac6}
+.b-kutu .gun{background:rgba(11,8,7,.6);padding:3px 10px 3px 12px;display:inline-block}
 
 /* Quiz: ortalı, foto tüm genişlikte, şık kartları */
 .b-quiz .bolum-foto{left:0;right:0;width:100%;
@@ -155,7 +159,6 @@ footer{margin-top:48px}
  .roller .kotu:nth-child(3){margin-left:4px;padding-left:10px;width:68px}
  .raf img{height:66px}
  .raf img:nth-child(n+6){display:none}
- .kareler{max-width:none}
  .b-quiz .bolum-foto{width:100%}
  .siklar li{font-size:.82rem;padding:9px 10px}
  .ozel{padding:56px 0}
