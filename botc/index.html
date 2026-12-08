@@ -738,7 +738,7 @@
       font-size: 0.9rem;
     }
   </style>
-  <link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/botc/botc.css?v=20261203"><script src="/nav.js?v=20261201" defer></script>
+  <link rel="stylesheet" href="/site.css"><link rel="stylesheet" href="/botc/botc.css?v=20261203"><link rel="stylesheet" href="/botc/tanitim.css?v=20261208c"><script src="/nav.js?v=20261201" defer></script>
 </head>
 <body>
 
@@ -768,6 +768,81 @@
       </div>
     </div>
   </div>
+
+  <!-- Oyun tanıtımı: senaryo seçilmemişken görünür -->
+  <main class="bi" id="botcInfo">
+    <section class="bi-sec">
+      <figure class="bi-ph"><picture><source media="(max-width:700px)" srcset="/assets/botc-foto/1m.webp"><img src="/assets/botc-foto/1.webp" alt="" loading="lazy"></picture></figure>
+      <div class="bi-tx"><div>
+        <p class="bi-k">Oyun</p>
+        <h2>Kasabada bir iblis saklanıyor</h2>
+        <p>Blood on the Clocktower, 5 ile 15 kişi arasında oynanan bir sosyal çıkarım oyunu. Herkes gizli bir karakter çeker. Kasabalıların çoğu iyi taraftadır, ama aralarına karışmış birkaç kötü kim olduğunu saklamaya çalışır.</p>
+        <p>Oyunu bir <b>Hikâye Anlatıcı</b> yönetir. Kimin ne olduğunu bilir, geceleri oyuncuları tek tek uyandırır ve oyunun herkes için heyecanlı kalmasını sağlar.</p>
+      </div></div>
+    </section>
+
+    <section class="bi-sec flip">
+      <figure class="bi-ph"><picture><source media="(max-width:700px)" srcset="/assets/botc-foto/2m.webp"><img src="/assets/botc-foto/2.webp" alt="" loading="lazy"></picture></figure>
+      <div class="bi-tx"><div>
+        <p class="bi-k">İki taraf</p>
+        <h2>İyiler ve kötüler</h2>
+        <div class="bi-teams">
+          <div class="bi-side good">
+            <p class="bi-side-h"><span>İyi takım</span></p>
+            <div class="bi-role t-tf"><img src="/botc_assets/washerwoman.webp" alt=""><div><b>Kasabalılar</b><span>Bilgi toplar, korur, sorgular. Yetenekleri kasabanın işine yarar.</span></div></div>
+            <div class="bi-role t-out"><img src="/botc_assets/butler.webp" alt=""><div><b>Yabancılar</b><span>İyi taraftadır ama yetenekleri ayağına dolanır.</span></div></div>
+          </div>
+          <div class="bi-side evil">
+            <p class="bi-side-h"><span>Kötü takım</span></p>
+            <div class="bi-role t-min"><img src="/botc_assets/poisoner.webp" alt=""><div><b>Minyonlar</b><span>İblisin kim olduğunu bilir, ortalığı karıştırıp onu korur.</span></div></div>
+            <div class="bi-role t-dem"><img src="/botc_assets/imp.webp" alt=""><div><b>İblis</b><span>Her gece birini öldürür. Gündüz herkes gibi masumu oynar.</span></div></div>
+          </div>
+        </div>
+      </div></div>
+    </section>
+
+    <section class="bi-sec">
+      <figure class="bi-ph"><video class="bi-vid" muted loop playsinline preload="none" poster="/assets/botc-foto/3.webp" data-w="/assets/botc-foto/3.mp4" data-m="/assets/botc-foto/3m.mp4" data-pw="/assets/botc-foto/3.webp" data-pm="/assets/botc-foto/3m.webp"></video></figure>
+      <div class="bi-tx"><div>
+        <p class="bi-k">Bir tur</p>
+        <h2>Gece fısıltı, gündüz kavga</h2>
+        <ol class="bi-steps">
+          <li><i>☾</i><div><b>Gece</b><span>Herkes gözünü kapar. Anlatıcı oyuncuları sırayla uyandırır: İblis kurbanını seçer, bazı karakterler bilgi alır.</span></div></li>
+          <li><i>☀</i><div><b>Sabah</b><span>Kasaba uyanır ve gece kimin öldüğünü öğrenir.</span></div></li>
+          <li><i>❝</i><div><b>Fısıltılar</b><span>Köşelere çekilip konuşulur. Kimi gerçeği söyler, kimi blöf yapar.</span></div></li>
+          <li><i>⚖</i><div><b>Oylama</b><span>Oyuncular birini aday gösterir, masa oylar. Yeterli oyu alan idam edilir.</span></div></li>
+        </ol>
+      </div></div>
+    </section>
+
+    <section class="bi-sec flip">
+      <figure class="bi-ph"><picture><source media="(max-width:700px)" srcset="/assets/botc-foto/4m.webp"><img src="/assets/botc-foto/4.webp" alt="" loading="lazy"></picture></figure>
+      <div class="bi-tx"><div>
+        <p class="bi-k">Ölüler de oynar</p>
+        <h2>Ölmek oyunun sonu değil</h2>
+        <p>Öldüğünde masadan kalkmazsın. Konuşmaya, tartışmaya, tahmin yürütmeye devam edersin. Oyunun geri kalanında bir kez daha oy kullanma hakkın da olur. O tek oy, çoğu zaman son günü belirler.</p>
+        <div class="bi-win">
+          <div class="good"><b>İyiler kazanır</b><span>İblis idam edilirse.</span></div>
+          <div class="evil"><b>Kötüler kazanır</b><span>Hayatta yalnızca iki kişi kalırsa.</span></div>
+        </div>
+      </div></div>
+    </section>
+
+    <section class="bi-sec bi-cta">
+      <figure class="bi-ph"><picture><source media="(max-width:700px)" srcset="/assets/botc-foto/5m.webp"><img src="/assets/botc-foto/5.webp" alt="" loading="lazy"></picture></figure>
+      <div class="bi-tx"><div>
+        <p class="bi-k">İlk kez mi geliyorsun?</p>
+        <h2>Kuralları bilmene gerek yok</h2>
+        <p>Her masada bir Hikâye Anlatıcı var. Oyuna başlamadan kuralları anlatıyor, oyun boyunca da sorularını yanıtlıyor. Senden istediğimiz biraz cesaret ve iyi bir poker yüzü.</p>
+        <ul class="bi-days">
+          <li><b>Çarşamba</b><span>Ördek Pub</span></li>
+          <li><b>Cuma</b><span>Ördek Pub</span></li>
+          <li><b>Cumartesi</b><span>Ruj Gastro Cocktail Pub</span></li>
+        </ul>
+        <div class="bi-btns"><a class="bi-btn" href="/bilet/">Bilet al</a><a class="bi-btn ghost" href="https://chat.whatsapp.com/LxsUKB5amFS5B3QGOR2k5r" target="_blank" rel="noopener">WhatsApp topluluğu</a></div>
+      </div></div>
+    </section>
+  </main>
 
   <!-- Mobilde Derli Toplu Oyuncu Dağılım Kartı -->
   <div id="distribution-container">
@@ -1232,6 +1307,18 @@
       el.hidden = !name;
     }
 
+
+    // Tanıtım videosu: ekrana girince oynar, çıkınca durur; telefonda dikey sürüm
+    (function () {
+      const v = document.querySelector('.bi-vid'); if (!v) return;
+      const m = matchMedia('(max-width:700px)').matches;
+      v.poster = m ? v.dataset.pm : v.dataset.pw;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      new IntersectionObserver(es => es.forEach(e => {
+        if (e.isIntersecting) { if (!v.src) v.src = m ? v.dataset.m : v.dataset.w; v.play().catch(() => {}); }
+        else v.pause();
+      }), { rootMargin: '200px' }).observe(v);
+    })();
     function setNavH() { const n = document.querySelector('nav.nav'); if (n) document.documentElement.style.setProperty('--nav-h', n.getBoundingClientRect().height + 'px'); }
     window.addEventListener('resize', setNavH); window.addEventListener('load', setNavH);
     function loadAndRender(charIds) {
