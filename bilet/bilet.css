@@ -1,6 +1,6 @@
 body[data-theme=bilet]{--accent:var(--yellow);background:radial-gradient(ellipse 90% 45% at 50% -8%,#4a3410 0%,transparent 70%) no-repeat,#0e0b09}
 .bh{text-align:center;padding:34px 0 8px}
-.bh h1{font-size:clamp(1.8rem,7vw,2.5rem);color:var(--yellow);text-shadow:0 0 28px rgba(253,177,59,.35)}
+.bh h1{font-size:var(--t1);color:var(--yellow);text-shadow:0 0 28px rgba(253,177,59,.35)}
 .bh p{color:var(--muted);margin-top:8px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:20px 0 10px}
 .chip{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--s1);color:var(--muted);font:600 .85rem 'Inter',sans-serif;cursor:pointer;transition:.2s}
@@ -9,7 +9,7 @@ body[data-theme=bilet]{--accent:var(--yellow);background:radial-gradient(ellipse
 .ev{display:flex;align-items:center;gap:14px;padding:14px 16px;margin-top:12px;border-radius:16px;background:linear-gradient(160deg,var(--s2),var(--s1));border:1px solid var(--line);transition:.25s}
 .ev:hover{border-color:var(--yellow);transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,0,0,.5)}
 .dt{flex:0 0 62px;text-align:center;padding:8px 0;border-radius:12px;background:rgba(253,177,59,.1);border:1px solid rgba(253,177,59,.35)}
-.dt b{display:block;font:700 1.55rem/1 'Cinzel',serif;color:var(--yellow)}
+.dt b{display:block;font:700 1.55rem/1 'Texturina',Georgia,serif;color:var(--yellow)}
 .dt span{display:block;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:3px}
 .inf{flex:1;min-width:0}
 .inf h3{font-size:1rem;color:#fff;line-height:1.3}
@@ -32,7 +32,7 @@ body[data-theme=bilet]{--accent:var(--yellow);background:radial-gradient(ellipse
 .soon{margin:12px 0 0 16px;color:var(--muted);font-size:.9rem}.soon a{color:var(--c);text-decoration:underline}
 .inf h3{font-size:1.02rem}
 .ev{--c:var(--yellow);border-left:4px solid var(--c)}.ev:hover{border-color:var(--c)}.ev .dt{background:color-mix(in srgb,var(--c) 12%,transparent);border-color:color-mix(in srgb,var(--c) 45%,transparent)}.ev .dt b{color:var(--c)}.ev .buy{background:var(--c);color:#fff}.ev.sold .buy{background:#3a2c20;color:var(--muted)}
-.mon{margin:30px 0 4px;font:700 .8rem 'Cinzel',serif;letter-spacing:.2em;text-transform:uppercase;color:var(--yellow)}.mon:first-child{margin-top:8px}
+.mon{margin:30px 0 4px;font:700 .8rem 'Texturina',Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:var(--yellow)}.mon:first-child{margin-top:8px}
 
 /* Bilet Al okunabilirliği: koyu yazı, kırmızıda beyaz */
 .ev .buy{color:#1a1008}.ev[style*="e04a3f"] .buy{color:#fff}.ev.sold .buy{color:var(--muted)}

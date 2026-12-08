@@ -13,30 +13,31 @@
 <meta name="description" content="Tavern Games: şirketler, okullar ve topluluklar için quiz night, after party, Blood on the Clocktower ve kutu oyunları etkinlikleri.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Rubik:ital,wght@0,400;0,500;0,700;0,900;1,900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Texturina:opsz,wght@12..72,500;12..72,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion, biraz kurumsal: kısa, heyecanlı, okunaklı
    IDEA bir oyun destesi: her etkinlik kendi renginde bir oyun kartı
    PICTURE kapakta yelpaze yapılmış üç etkinlik kartı; her bölümde masanın kendisi (puan tablosu, 3 BotC masası, 4-8-10 kişilik masalar)
    COLOUR koyu meyhane ahşabı zemin, beyaz yazı; meeple renkleri: mor quiz, kırmızı BotC, sarı kutu oyunları, mavi destek
-   TYPE Rubik 900 başlık + Rubik 400/500 metin
+   TYPE Texturina 700 başlık + Inter metin
    LAYOUT masaüstünde her bölüm bir ekran (slayt gibi, ok tuşlarıyla); telefonda alt alta akar */
-:root{color-scheme:dark;--kutu:#3d9be0;--kutubg:#0b1a2e;--bg:#15100d;--wood:#1f1712;--ink:#fff;--soft:#d9cfc7;--mute:#a99c92;--line:rgba(255,255,255,.14);--quiz:#a77bd6;--quizbg:#1e1233;--botc:#e04a3f;--botcbg:#2a0c10;--box:#f5b82e;--boxbg:#2a1e08;--blue:#3b82f6}
+:root{color-scheme:dark;--t1:clamp(1.9rem,5vw,2.9rem);--t2:clamp(2rem,4.4vw,2.7rem);--t3:1.15rem;--kutu:#3d9be0;--kutubg:#0b1a2e;--bg:#15100d;--wood:#1f1712;--ink:#fff;--soft:#d9cfc7;--mute:#a99c92;--line:rgba(255,255,255,.14);--quiz:#a77bd6;--quizbg:#1e1233;--botc:#e04a3f;--botcbg:#2a0c10;--box:#f5b82e;--boxbg:#2a1e08;--blue:#3b82f6}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-weight:900;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
-h1{font-size:clamp(38px,6vw,72px)}
-h2{font-size:clamp(32px,4.4vw,52px)}
-h3{font-size:22px;letter-spacing:-.01em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Texturina',Georgia,serif;font-weight:700;line-height:1.1;letter-spacing:0;margin:0;text-wrap:balance}
+h1{font-size:var(--t1)}
+h2{font-size:var(--t2)}
+h3{font-size:var(--t3)}
 p{margin:0}
 .lead{font-size:clamp(17px,1.6vw,20px);color:var(--soft);max-width:34em}
 .slide{position:relative;padding:clamp(28px,5vw,72px) max(5vw,16px);overflow:hidden}
 .in{max-width:1240px;margin:0 auto;width:100%;position:relative;z-index:1}
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:10px;font-family:'Cinzel',Georgia,serif;font-weight:700;letter-spacing:.06em;font-size:16px;color:#efdcc3;text-decoration:none}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Texturina',Georgia,serif;font-weight:700;letter-spacing:.06em;font-size:16px;color:#efdcc3;text-decoration:none}
 .brand img{height:38px;width:auto}
-.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:15;display:flex;flex-direction:column;gap:8px}
+.slide{scroll-margin-top:62px}
 .dots a{width:12px;height:12px;border-radius:50%;background:var(--line);display:block}
 .dots a.on{background:#fff}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 20px;border-radius:999px;background:#fff;color:#15100d;font-weight:700;text-decoration:none;border:0;font:inherit;font-weight:700;cursor:pointer}
@@ -139,8 +140,6 @@ body{font-size:16px}
 .c1{transform:translate(-151%,-48%) rotate(-5deg)}
 .c2{transform:translate(-50%,-53%)}
 .c3{transform:translate(51%,-48%) rotate(5deg)}
-h1{font-size:clamp(30px,9.4vw,40px)}
-h2{font-size:clamp(26px,7.6vw,34px)}
 .contact a{font-size:16px;padding:16px 18px}
 .stat b{font-size:40px}
 .how article{padding:20px}
@@ -153,23 +152,22 @@ h2{font-size:clamp(26px,7.6vw,34px)}
 @page{size:1280px 720px;margin:0}
 html{scroll-snap-type:none}
 body{width:1280px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.top,footer,.float{display:none}
+.dots,footer,.float{display:none}
 .keys{display:none}
 .slide{height:720px;min-height:0;display:grid;align-items:center;break-after:page;page-break-after:always}
 .cover .in,.split,.end .in{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .how .cols{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 </style>
+<link rel="stylesheet" href="/nav.css?v=20261208t">
+<script src="/nav.js" defer></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="mp" viewBox="0 0 100 100"><path d="M50 4c10 0 17 8 17 17 0 6-3 11-7 14l25 8c6 2 10 7 10 12 0 7-5 10-12 10H69l13 23c3 6-1 11-7 11H60L50 81 40 99H25c-6 0-10-5-7-11l13-23H17C10 65 5 62 5 55c0-5 4-10 10-12l25-8c-4-3-7-8-7-14 0-9 7-17 17-17z"/></symbol>
 </svg>
 
-<nav class="top" aria-label="Bölümler">
-<a class="brand" href="/" id="brand"><img src="/assets/logo_beyaz_kenar_yazisiz.webp" alt="Tavern Games ana sayfa" width="555" height="457" onerror="this.parentNode.classList.add('nologo')"><span>Tavern Games</span></a>
-<div class="dots" id="dots"></div>
-</nav>
+<div class="dots" id="dots" role="navigation" aria-label="Bölümler"></div>
 
 <main>
 <section class="slide cover" id="kapak" aria-label="Kapak">

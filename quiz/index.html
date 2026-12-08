@@ -4,19 +4,16 @@
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="quiz.css"><script src="common.js"></script></head>
-<body class="bg-slate-900 text-white min-h-screen p-4 font-sans max-w-md mx-auto">
-<header class="flex justify-center items-center flex-wrap gap-x-4 gap-y-2 border-b border-slate-700 pb-3 mb-4"><a href="/" class="flex items-center gap-2"><img src="/assets/logo_beyaz_kenar_yazisiz.webp" class="h-9" alt=""><b class="cz text-amber-400 text-lg">Tavern Quiz</b></a>
-<span id="me" class="hidden text-sm bg-slate-800 px-3 py-1 rounded-full border border-slate-700"><span id="mn" class="text-amber-300 font-semibold"></span> <button onclick="out()" class="text-xs text-red-400 ml-1">Çıkış</button></span></header>
+<link href="https://fonts.googleapis.com/css2?family=Texturina:opsz,wght@12..72,500;12..72,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="quiz.css?v=20261208t"><link rel="stylesheet" href="tanitim.css?v=20261208t"><link rel="stylesheet" href="/nav.css?v=20261208t"><script src="/nav.js" defer></script><script src="common.js"></script></head>
+<body class="bg-slate-900 text-white min-h-screen font-sans">
+<div class="oyun p-4 max-w-md mx-auto">
+<header class="flex justify-center items-center flex-wrap gap-x-4 gap-y-2 border-b border-slate-700 pb-3 mb-4"><span id="me" class="hidden text-sm bg-slate-800 px-3 py-1 rounded-full border border-slate-700"><span id="mn" class="text-amber-300 font-semibold"></span> <button onclick="out()" class="text-xs text-red-400 ml-1">Çıkış</button></span></header>
 <main id="login" class="space-y-3 bg-slate-800 p-6 rounded-2xl border border-slate-700">
 <h1 id="title" class="text-2xl font-extrabold text-center text-amber-400">Quiz Night</h1><h2 id="date" class="text-2xl font-extrabold text-center text-amber-400 empty:hidden"></h2>
 <input id="pw" type="password" placeholder="Etkinlik şifresi" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 focus:outline-none focus:border-amber-400">
 <input id="tn" maxlength="24" placeholder="Grup / Takım ismi" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 focus:outline-none focus:border-amber-400">
 <button id="bj" onclick="go()" class="w-full bg-amber-500 hover:bg-amber-600 font-bold py-3 rounded-lg text-slate-950">Odaya Katıl</button><p id="err" class="text-red-400 text-xs text-center"></p>
-<div id="info" class="pt-4 mt-2 border-t border-slate-700 space-y-3 text-sm text-slate-300">
-<h2 class="cz text-amber-400 text-base">Quiz Night nasıl işliyor?</h2>
-<ol class="list-decimal pl-5 space-y-1"><li>Etkinlikte moderatörden <b>etkinlik şifresini</b> al.</li><li>Yukarıya şifreyi ve takım adını yaz, odaya katıl.</li><li>Moderatör soruyu sesli okur. Süre başlayınca telefonundan cevabını seç.</li><li>Her sorudan sonra doğru cevap ve takımların durumu açıklanır, sıralama canlı güncellenir.</li></ol>
-<p class="text-slate-400">Tavern Games Quiz Night, Kadıköy'deki pub'larda takımlarla oynanan canlı bilgi yarışmasıdır. Yaklaşan tarihler için <a class="text-amber-400 underline" href="/bilet/">bilet sayfasına</a> bak, haberdar olmak için <a class="text-amber-400 underline" href="https://www.instagram.com/taverngamesclub/" target="_blank" rel="noopener">Instagram</a>'ı takip et.</p></div></main>
+</main>
 <main id="lobby" class="hidden text-center bg-slate-800 p-6 rounded-2xl border border-slate-700"><div class="text-4xl animate-pulse">⏳</div><h2 class="font-bold text-xl my-2">Lobiye Katıldınız!</h2><p class="text-sm text-slate-400 mb-4">Moderatör yarışmayı başlatana kadar bekleyiniz...</p>
 <ul id="tl" class="text-left text-sm bg-slate-900 p-4 rounded-lg max-h-48 overflow-y-auto space-y-1"></ul></main>
 <main id="quiz" class="hidden space-y-3"><div class="flex justify-between bg-slate-800 p-3 rounded-xl border border-slate-700"><b id="qn" class="text-amber-400 text-sm"></b><b id="timer" class="font-mono text-amber-400"></b></div>
@@ -25,6 +22,78 @@
 <div id="foot" class="hidden space-y-2"><div id="fbk" class="text-center font-bold py-2 rounded-lg bg-slate-800"></div>
 <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 text-sm"><b class="text-xs uppercase text-slate-400">Canlı Sıralama</b><div id="lb"></div></div></div></main>
 <main id="fin" class="hidden text-center bg-slate-800 p-6 rounded-2xl border border-slate-700"><div class="text-5xl">🏆</div><h2 class="text-2xl font-black text-amber-400">Quiz Sona Erdi!</h2><p class="text-sm text-slate-300 mb-3">Katılımınız için teşekkür ederiz!</p><div id="fb" class="text-left text-sm"></div></main>
+</div>
+<div class="qi" id="quizInfo">
+ <section class="qi-sec">
+  <figure class="qi-ph"><picture><source media="(max-width:700px)" srcset="/assets/ana/quiz-1m.webp"><img src="/assets/ana/quiz-1.webp" alt="" loading="lazy"></picture></figure>
+  <div class="qi-tx"><div>
+   <p class="qi-k" lang="en">Quiz Night</p>
+   <h2>Masa başında canlı bilgi yarışması</h2>
+   <p>Takımını kur, telefondan katıl, sonuçları dev ekrandan takip et. Tavern Games Quiz Night, Kadıköy'deki pub'larda takımlarla oynanan canlı bir bilgi yarışması.</p>
+   <p>Uygulama indirmene gerek yok. Bu sayfa yeterli: takımından bir telefon, bir de iyi bir takım adı.</p>
+  </div></div>
+ </section>
+
+ <section class="qi-sec flip">
+  <div class="qi-tx"><div>
+   <p class="qi-k">Nasıl oynanır?</p>
+   <h2>Dört adımda yarışmadasın</h2>
+   <ol class="qi-steps">
+    <li><i>1</i><div><b>Şifreyi al</b><span>Etkinlikte moderatörden etkinlik şifresini al.</span></div></li>
+    <li><i>2</i><div><b>Odaya katıl</b><span>Bu sayfanın en üstüne şifreyi ve takım adını yaz, odaya katıl.</span></div></li>
+    <li><i>3</i><div><b>Soruyu dinle</b><span>Moderatör soruyu sesli okur. Süre başlayınca cevabını telefondan seç.</span></div></li>
+    <li><i>4</i><div><b>Sonucu gör</b><span>Her sorudan sonra doğru cevap açıklanır, sıralama canlı güncellenir.</span></div></li>
+   </ol>
+  </div>
+  <div class="qi-ui" aria-hidden="true">
+   <div class="top"><span>Soru 7 / 20</span><span>12s</span></div>
+   <div class="q">Satrançta hangi taş yalnızca çapraz hareket eder?</div>
+   <ol><li>A) Kale</li><li class="sec">B) Fil ✔</li><li>C) At</li><li>D) Vezir</li></ol>
+  </div></div>
+ </section>
+
+ <section class="qi-sec">
+  <div class="qi-tx"><div>
+   <p class="qi-k">Canlı sıralama</p>
+   <h2>Her soruda yarış yeniden başlar</h2>
+   <p>Doğru cevap açıklandığı anda puanlar işlenir. Sıralamayı hem telefonundan hem de büyük ekrandan takip edersin; son soruya kadar kimse rahat değil.</p>
+   <p>Takım ne kadar karışıksa o kadar iyi: biri tarihi bilir, biri müziği, biri de herkesin unuttuğu o diziyi.</p>
+  </div>
+  <div class="qi-ui" aria-hidden="true">
+   <p class="lb-h">Canlı Sıralama</p>
+   <div class="row"><em>1</em><span>Kadıköy Baykuşları</span><b>14</b><small>▲</small></div>
+   <div class="row"><em>2</em><span>Senin takımın</span><b>13</b><small>▲2</small></div>
+   <div class="row"><em>3</em><span>Son Dakika</span><b>12</b></div>
+   <div class="row"><em>4</em><span>Bilmeyenler Kulübü</span><b>9</b></div>
+   <div class="row"><em>5</em><span>Şans Faktörü</span><b>7</b></div>
+  </div></div>
+ </section>
+
+ <section class="qi-sec qi-cta">
+  <div class="qi-tx"><div>
+   <p class="qi-k">Sıradaki quiz</p>
+   <h2>Takımını topla, gel</h2>
+   <p>Yaklaşan tarihler bilet sayfasında. Yeni tarihleri ilk duymak için Instagram'ı takip et.</p>
+   <ul class="qi-days" id="qiDays"></ul>
+   <div class="qi-btns"><a class="qi-btn" href="/bilet/">Bilet al</a><a class="qi-btn ghost" href="https://www.instagram.com/taverngamesclub/" target="_blank" rel="noopener">Instagram</a></div>
+  </div></div>
+ </section>
+ <p class="qi-foot"><a href="/etkinlik/">Şirketine ya da grubuna özel quiz</a> · © Tavern Games Club</p>
+</div>
+<script>
+/* Yaklaşan quiz tarihleri: bilet sayfasıyla aynı Sheet. Okunamazsa liste boş kalır ve gizlenir. */
+(()=>{const ID='1YPP-iufjWHd43YadvrfHkIpvKAFz69_t7sIb_1xt_y8',AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'],GUN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const p2=n=>('0'+n).slice(-2),tx=c=>c?String(c.f!=null?c.f:c.v!=null?c.v:'').trim():'';
+function nd(c){if(!c)return'';let m=String(c.v||'').match(/^Date\((\d+),(\d+),(\d+)/);if(m)return m[1]+'-'+p2(+m[2]+1)+'-'+p2(m[3]);const x=tx(c);m=x.match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})$/);if(m)return m[3]+'-'+p2(m[2])+'-'+p2(m[1]);m=x.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);return m?m[1]+'-'+p2(m[2])+'-'+p2(m[3]):''}
+fetch('https://docs.google.com/spreadsheets/d/'+ID+'/gviz/tq?tqx=out:json&sheet=Biletler').then(r=>r.text()).then(x=>{
+ const j=JSON.parse(x.slice(x.indexOf('{'),x.lastIndexOf('}')+1)),td=new Date();td.setHours(0,0,0,0);
+ const ev=j.table.rows.map(r=>r.c||[]).map(c=>{const d=nd(c[1]),m=tx(c[2]).match(/(\d{1,2})[:.](\d{2})/);if(!d||!/quiz/i.test(tx(c[0])))return null;const[y,mo,da]=d.split('-').map(Number);return{dt:new Date(y,mo-1,da,m?+m[1]:20,m?+m[2]:0),yer:tx(c[3]),ln:tx(c[4]),du:tx(c[6])}}).filter(v=>v&&v.dt>=td&&!/tükendi|dolu/i.test(v.du)).sort((a,b)=>a.dt-b.dt).slice(0,4);
+ const l=document.getElementById('qiDays');
+ ev.forEach(v=>{const li=document.createElement('li'),a=document.createElement('a'),b=document.createElement('b'),s=document.createElement('span');
+  a.href=/^https?:\/\//.test(v.ln)?v.ln:'/bilet/';if(a.href.startsWith('http')&&!a.href.includes(location.host)){a.target='_blank';a.rel='noopener'}
+  b.textContent=v.dt.getDate()+' '+AY[v.dt.getMonth()]+' '+GUN[v.dt.getDay()];s.textContent=p2(v.dt.getHours())+':'+p2(v.dt.getMinutes())+(v.yer?' · '+v.yer:'');
+  a.append(b,s);li.append(a);l.append(li)})}).catch(()=>{})})();
+</script>
 <script>
 const auth=firebase.auth();let uid,teams={},sc={},st=null,mine=null,qKey=null,aRef=null,joined=false,started=0,lastUp=null;
 auth.onAuthStateChanged(u=>{

@@ -1,0 +1,88 @@
+:root{--t1:clamp(1.9rem,5vw,2.9rem);--t2:clamp(2rem,4.4vw,2.7rem);--t3:1.15rem}
+/* Quiz Night tanıtımı: giriş ekranının altında. Takım odaya katılınca (giriş kartı gizlenince) tanıtım ve yüzen düğmeler kaybolur. */
+body:has(#login.hidden) .qi,body:has(#login.hidden)>.fab{display:none}
+.oyun{position:relative;z-index:1}
+.oyun>header:not(:has(#me:not(.hidden))){display:none}
+#login h1,#login h2{font-family:'Texturina',Georgia,serif;letter-spacing:.01em}
+#login #title{font-size:var(--t2);line-height:1.1}
+
+.qi{--q:#b48be0;--qd:#7448ad;--bg:#1a1329;--line:#3f3157;color:#e8def5;overflow:hidden;font-family:'Inter',system-ui,sans-serif;margin-top:28px}
+.qi-sec{position:relative;display:flex;align-items:center;min-height:clamp(420px,70vh,600px);padding:64px 0}
+.qi-sec+.qi-sec{margin-top:-24px}
+
+/* Foto: bir kenara yaslı, öbür kenara doğru siliniyor */
+.qi-ph{position:absolute;top:0;bottom:0;right:0;width:calc(50% + 200px);margin:0;pointer-events:none;
+ -webkit-mask-image:linear-gradient(to left,#000 45%,rgba(0,0,0,.55) 72%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 18%,#000 82%,transparent 100%);
+ -webkit-mask-composite:source-in;
+ mask-image:linear-gradient(to left,#000 45%,rgba(0,0,0,.55) 72%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 18%,#000 82%,transparent 100%);
+ mask-composite:intersect}
+.qi-ph picture{display:block;height:100%}
+.qi-ph img{display:block;width:100%;height:100%;object-fit:cover;filter:brightness(.85)}
+.qi-ph::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 60% 45%,transparent 40%,rgba(14,8,26,.6))}
+
+/* Metin */
+.qi-tx{position:relative;z-index:1;width:100%;max-width:1180px;margin:0 auto;padding:0 22px;display:flex;align-items:center;gap:56px}
+.qi-tx>div{max-width:520px;flex:1 1 520px}
+.qi-sec.flip .qi-tx{flex-direction:row-reverse}
+.qi-k{display:flex;align-items:center;gap:10px;font:700 .74rem 'Texturina',Georgia,serif;letter-spacing:.22em;text-transform:uppercase;color:var(--q);margin-bottom:10px}
+.qi-k::before{content:"";width:26px;height:1px;background:var(--q)}
+.qi h2{font-family:'Texturina',Georgia,serif;font-weight:700;letter-spacing:.01em;font-size:var(--t2);line-height:1.1;color:#f4effa;margin-bottom:16px;text-shadow:0 2px 18px rgba(0,0,0,.8)}
+.qi-tx p:not(.qi-k){font-size:.98rem;line-height:1.65;color:#d3c3e8;margin-bottom:12px;text-shadow:0 1px 10px rgba(0,0,0,.9)}
+.qi-tx p b{color:#f4effa}
+
+/* Adımlar */
+.qi-steps{list-style:none;display:grid;gap:12px;margin:0;padding:0}
+.qi-steps li{display:flex;gap:14px;align-items:flex-start}
+.qi-steps i{flex-shrink:0;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font:700 1rem 'Texturina',Georgia,serif;font-style:normal;color:#f4effa;background:rgba(15,10,26,.75);border:1px solid rgba(180,139,224,.55)}
+.qi-steps b{display:block;font-family:'Texturina',Georgia,serif;font-size:1rem;color:#f4effa;margin-top:2px}
+.qi-steps span{display:block;font-size:.88rem;line-height:1.5;color:#c9b8df}
+
+/* Telefon ekranı ve sıralama örnekleri (süs, okuyucudan gizli) */
+.qi-ui{flex:0 0 auto;width:300px;border-radius:26px;padding:16px;background:linear-gradient(160deg,#2a2040,#1a1329);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 6px rgba(15,10,26,.7)}
+.qi-ui .top{display:flex;justify-content:space-between;padding:9px 12px;margin-bottom:10px;border-radius:12px;background:#1a1329;font-size:.78rem;font-weight:700;color:var(--q)}
+.qi-ui .q{padding:14px;margin-bottom:10px;border-radius:14px;background:#1a1329;font-size:.9rem;font-weight:600;line-height:1.4;color:#f4effa}
+.qi-ui ol{list-style:none;display:grid;gap:7px;margin:0;padding:0}
+.qi-ui ol li{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#2a2040;font-size:.82rem;color:#d3c3e8}
+.qi-ui ol li.sec{border-color:#b794f4;background:rgba(159,111,240,.25);color:#e4d3ff;font-weight:700}
+.qi-ui .lb-h{font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#9a82bd;margin:2px 4px 8px}
+.qi-ui .row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;font-size:.84rem}
+.qi-ui .row:nth-child(2){background:rgba(180,139,224,.16)}
+.qi-ui .row em{font-style:normal;font-weight:700;width:18px;color:var(--q)}
+.qi-ui .row span{flex:1;color:#e8def5}
+.qi-ui .row b{color:#f4effa}
+.qi-ui .row small{font-size:.7rem;color:#7fd19b;margin-left:4px}
+
+/* Kapanış: yaklaşan quiz tarihleri */
+.qi-cta{min-height:0;padding:72px 0 80px;background:radial-gradient(ellipse 70% 60% at 50% 50%,rgba(116,72,173,.28),transparent 70%)}
+.qi-cta .qi-tx{justify-content:center;text-align:center}
+.qi-cta .qi-tx>div{max-width:620px}
+.qi-cta .qi-k{justify-content:center}
+.qi-cta .qi-k::after{content:"";width:26px;height:1px;background:var(--q)}
+.qi-days{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px 0 22px;padding:0}
+.qi-days:empty{display:none}
+.qi-days a{display:flex;flex-direction:column;padding:10px 16px;border-radius:12px;background:rgba(15,10,26,.72);border:1px solid var(--line);transition:.2s}
+.qi-days a:hover{border-color:var(--q)}
+.qi-days b{font-family:'Texturina',Georgia,serif;font-size:.95rem;color:#f4effa}
+.qi-days span{font-size:.76rem;color:#b9a3d6}
+.qi-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.qi-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:12px 24px;border-radius:999px;background:var(--qd);color:#fff;font-weight:700;font-size:.9rem;border:1px solid var(--qd);transition:.2s}
+.qi-btn:hover{background:#8a52d9}
+.qi-btn.ghost{background:rgba(15,10,26,.6);color:#f4effa;border-color:var(--line)}
+.qi-btn.ghost:hover{border-color:var(--q)}
+.qi-foot{text-align:center;padding:10px 18px 30px;font-size:.8rem;color:#9a82bd}
+.qi-foot a{color:#d3c3e8}
+
+/* Telefon */
+@media(max-width:700px){
+ .qi{margin-top:18px}
+ .qi-sec{min-height:0;padding:56px 0 48px}
+ .qi-sec+.qi-sec{margin-top:-10px}
+ .qi-ph{width:88%;
+  -webkit-mask-image:linear-gradient(to left,#000 30%,rgba(0,0,0,.6) 65%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 12%,#000 80%,transparent 100%);
+  mask-image:linear-gradient(to left,#000 30%,rgba(0,0,0,.6) 65%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 12%,#000 80%,transparent 100%)}
+ .qi-ph img{filter:brightness(.8)}
+ .qi-tx,.qi-sec.flip .qi-tx{flex-direction:column;align-items:stretch;gap:28px;padding:0 18px}
+ .qi-tx>div{flex:none;max-width:none}
+ .qi-ph~.qi-tx>div>*{max-width:86%}
+ .qi-ui{align-self:center;width:min(300px,100%)}
+}

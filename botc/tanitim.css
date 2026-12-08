@@ -33,20 +33,20 @@ body>.bi.bi{width:100%;max-width:none;margin:28px 0 0}
 .bi-tx{position:relative;z-index:1;width:100%;max-width:1180px;margin:0 auto;padding:0 22px}
 .bi-tx>div{max-width:520px}
 .bi-sec.flip .bi-tx>div{margin-left:auto}
-.bi-k{display:flex;align-items:center;gap:10px;font:700 .74rem 'Cinzel',serif;letter-spacing:.22em;text-transform:uppercase;color:var(--r);margin-bottom:10px}
+.bi-k{display:flex;align-items:center;gap:10px;font:700 .74rem 'Texturina',Georgia,serif;letter-spacing:.22em;text-transform:uppercase;color:var(--r);margin-bottom:10px}
 .bi-k::before{content:"";width:26px;height:1px;background:var(--r)}
-.bi h2{font-size:clamp(1.55rem,4.6vw,2.4rem);line-height:1.15;color:#f6e7d2;margin-bottom:16px;text-shadow:0 2px 18px rgba(0,0,0,.8)}
+.bi h2{font-size:var(--t2);line-height:1.1;color:#f6e7d2;margin-bottom:16px;text-shadow:0 2px 18px rgba(0,0,0,.8)}
 .bi-tx p:not(.bi-k):not(.bi-side-h){font-size:.98rem;line-height:1.65;color:#d9c8b3;margin-bottom:12px;text-shadow:0 1px 10px rgba(0,0,0,.9)}
 .bi-tx p b{color:#f6e7d2}
 
 /* İki taraf */
 .bi-teams{display:grid;gap:14px}
-.bi-side-h{display:flex;align-items:center;gap:10px;font:700 .72rem 'Cinzel',serif;letter-spacing:.18em;text-transform:uppercase;margin-bottom:8px}
+.bi-side-h{display:flex;align-items:center;gap:10px;font:700 .72rem 'Texturina',Georgia,serif;letter-spacing:.18em;text-transform:uppercase;margin-bottom:8px}
 .bi-side-h::after{content:"";flex:1;height:1px;background:currentColor;opacity:.35}
 .bi-side.good .bi-side-h{color:var(--good)}.bi-side.evil .bi-side-h{color:var(--evil)}
 .bi-role{display:flex;gap:12px;align-items:center;padding:10px 12px;margin-bottom:8px;border-radius:12px;background:rgba(14,9,8,.72);border:1px solid var(--line,#3a2c20);border-left:3px solid var(--tc);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .bi-role img{width:44px;height:44px;object-fit:contain;flex-shrink:0}
-.bi-role b{display:block;font-family:'Cinzel',serif;font-size:.95rem;letter-spacing:.04em;color:var(--tc2)}
+.bi-role b{display:block;font-family:'Texturina',Georgia,serif;font-size:.95rem;letter-spacing:.04em;color:var(--tc2)}
 .bi-role span{display:block;font-size:.82rem;line-height:1.4;color:#cbbba8}
 .t-tf{--tc:#2980b9;--tc2:#6db0ff}.t-out{--tc:#16a085;--tc2:#1dd1a1}.t-min{--tc:#8e44ad;--tc2:#c46bdc}.t-dem{--tc:#c0392b;--tc2:#ff7b72}
 
@@ -56,20 +56,20 @@ body>.bi.bi{width:100%;max-width:none;margin:28px 0 0}
 .bi-steps i{flex-shrink:0;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-style:normal;font-size:1.05rem;color:#f6e7d2;background:rgba(14,9,8,.75);border:1px solid rgba(224,74,63,.5)}
 .bi-steps li:first-child i{color:#b9c6ff;border-color:rgba(140,160,255,.45)}
 .bi-steps li:nth-child(2) i{color:#ffd27a;border-color:rgba(255,200,100,.45)}
-.bi-steps b{display:block;font-family:'Cinzel',serif;font-size:.95rem;color:#f6e7d2;margin-top:2px}
+.bi-steps b{display:block;font-family:'Texturina',Georgia,serif;font-size:.95rem;color:#f6e7d2;margin-top:2px}
 .bi-steps span{display:block;font-size:.88rem;line-height:1.5;color:#d0bfaa;text-shadow:0 1px 8px rgba(0,0,0,.9)}
 
 /* Kazanma */
 .bi-win{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
 .bi-win div{padding:12px 14px;border-radius:12px;background:rgba(14,9,8,.72);border:1px solid var(--line,#3a2c20);border-top:3px solid var(--c);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .bi-win .good{--c:var(--good)}.bi-win .evil{--c:var(--evil)}
-.bi-win b{display:block;font-family:'Cinzel',serif;font-size:.9rem;color:var(--c);margin-bottom:2px}
+.bi-win b{display:block;font-family:'Texturina',Georgia,serif;font-size:.9rem;color:var(--c);margin-bottom:2px}
 .bi-win span{font-size:.84rem;color:#d0bfaa}
 
 /* Kapanış */
 .bi-days{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 20px}
 .bi-days li{display:flex;flex-direction:column;padding:9px 14px;border-radius:12px;background:rgba(14,9,8,.72);border:1px solid var(--line,#3a2c20)}
-.bi-days b{font-family:'Cinzel',serif;font-size:.88rem;color:#f6e7d2}
+.bi-days b{font-family:'Texturina',Georgia,serif;font-size:.88rem;color:#f6e7d2}
 .bi-days span{font-size:.76rem;color:var(--muted,#a89b8a)}
 .bi-btns{display:flex;flex-wrap:wrap;gap:10px}
 .bi-btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 24px;border-radius:999px;background:var(--r);color:#fff;font-weight:700;font-size:.9rem;border:1px solid var(--r);transition:.2s}
