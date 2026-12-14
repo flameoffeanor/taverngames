@@ -171,7 +171,7 @@ $('#co').onclick=()=>V.cikis();
 $$('.nav button').forEach(b=>b.onclick=()=>{$$('.nav button').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.pane').forEach(p=>p.hidden=p.id!=='t-'+b.dataset.t);scrollTo(0,0)});
 
 function baslat(){
- V.on('state',v=>{S=v||{faz:'lobi'};izle();ciz();kur()});
+ V.on('state',v=>{S=v||{faz:'lobi'};izle();ciz();kur();cizProgram()});
  V.on('program',v=>{P=Array.isArray(v)?v.filter(Boolean):Object.values(v||{});ciz();cizProgram()});
  V.on('teams',v=>{teams=v||{};ciz();cizTakim()});
  V.on('scores',v=>{sc=v||{};ciz();cizTakim()});
