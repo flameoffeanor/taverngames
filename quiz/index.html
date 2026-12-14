@@ -1,27 +1,115 @@
-<!DOCTYPE html><html lang="tr"><head><link rel="icon" type="image/png" href="/favicon.png"><link rel="icon" href="/favicon.ico" sizes="48x48"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quiz Night | Tavern Games</title>
-<meta name="description" content="Tavern Games Quiz Night: takımınla telefonundan katıl, soruları canlı yanıtla, sıralamayı anında gör. Kadıköy'de pub'larda canlı bilgi yarışması."><link rel="canonical" href="https://taverngames.com.tr/quiz/"><meta property="og:title" content="Quiz Night | Tavern Games"><meta property="og:description" content="Tavern Games Quiz Night: takımınla telefonundan katıl, soruları canlı yanıtla, sıralamayı anında gör. Kadıköy'de pub'larda canlı bilgi yarışması."><meta property="og:url" content="https://taverngames.com.tr/quiz/"><meta property="og:image" content="https://taverngames.com.tr/assets/og.jpg"><meta property="og:type" content="website"><meta property="og:locale" content="tr_TR">
-<link rel="stylesheet" href="tw.css">
+<!DOCTYPE html><html lang="tr"><head><link rel="icon" type="image/png" href="/favicon.png"><link rel="icon" href="/favicon.ico" sizes="48x48"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0e0b09"><title>Quiz Night | Tavern Games</title>
+<meta name="description" content="Tavern Games Quiz Night: takımınla telefonundan katıl; quiz, doğru mu yanlış mı ve daha birçok oyunu canlı oyna, sıralamayı anında gör. Kadıköy'de pub'larda ve şirket etkinliklerinde."><link rel="canonical" href="https://taverngames.com.tr/quiz/"><meta property="og:title" content="Quiz Night | Tavern Games"><meta property="og:description" content="Takımınla telefonundan katıl; quiz, doğru mu yanlış mı ve daha birçok oyunu canlı oyna. Kadıköy'de pub'larda ve şirket etkinliklerinde."><meta property="og:url" content="https://taverngames.com.tr/quiz/"><meta property="og:image" content="https://taverngames.com.tr/assets/og.jpg"><meta property="og:type" content="website"><meta property="og:locale" content="tr_TR">
+<link href="https://fonts.googleapis.com/css2?family=Texturina:opsz,wght@12..72,500;12..72,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Texturina:opsz,wght@12..72,500;12..72,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="quiz.css?v=20261208t"><link rel="stylesheet" href="tanitim.css?v=20261208t"><link rel="stylesheet" href="/nav.css?v=20261208t"><script src="/nav.js" defer></script><script src="common.js"></script></head>
-<body class="bg-slate-900 text-white min-h-screen font-sans">
-<div class="oyun p-4 max-w-md mx-auto">
-<header class="flex justify-center items-center flex-wrap gap-x-4 gap-y-2 border-b border-slate-700 pb-3 mb-4"><span id="me" class="hidden text-sm bg-slate-800 px-3 py-1 rounded-full border border-slate-700"><span id="mn" class="text-amber-300 font-semibold"></span> <button onclick="out()" class="text-xs text-red-400 ml-1">Çıkış</button></span></header>
-<main id="login" class="space-y-3 bg-slate-800 p-6 rounded-2xl border border-slate-700">
-<h1 id="title" class="text-2xl font-extrabold text-center text-amber-400">Quiz Night</h1><h2 id="date" class="text-2xl font-extrabold text-center text-amber-400 empty:hidden"></h2>
-<input id="pw" type="password" placeholder="Etkinlik şifresi" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 focus:outline-none focus:border-amber-400">
-<input id="tn" maxlength="24" placeholder="Grup / Takım ismi" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-3 focus:outline-none focus:border-amber-400">
-<button id="bj" onclick="go()" class="w-full bg-amber-500 hover:bg-amber-600 font-bold py-3 rounded-lg text-slate-950">Odaya Katıl</button><p id="err" class="text-red-400 text-xs text-center"></p>
-</main>
-<main id="lobby" class="hidden text-center bg-slate-800 p-6 rounded-2xl border border-slate-700"><div class="text-4xl animate-pulse">⏳</div><h2 class="font-bold text-xl my-2">Lobiye Katıldınız!</h2><p class="text-sm text-slate-400 mb-4">Moderatör yarışmayı başlatana kadar bekleyiniz...</p>
-<ul id="tl" class="text-left text-sm bg-slate-900 p-4 rounded-lg max-h-48 overflow-y-auto space-y-1"></ul></main>
-<main id="quiz" class="hidden space-y-3"><div class="flex justify-between bg-slate-800 p-3 rounded-xl border border-slate-700"><b id="qn" class="text-amber-400 text-sm"></b><b id="timer" class="font-mono text-amber-400"></b></div>
-<h3 id="qt" class="bg-slate-800 p-5 rounded-2xl border border-slate-700 text-lg font-semibold"></h3><div id="opts" class="grid gap-3"></div>
-<p id="toast" class="text-center text-xs text-red-400"></p>
-<div id="foot" class="hidden space-y-2"><div id="fbk" class="text-center font-bold py-2 rounded-lg bg-slate-800"></div>
-<div class="bg-slate-800 p-4 rounded-xl border border-slate-700 text-sm"><b class="text-xs uppercase text-slate-400">Canlı Sıralama</b><div id="lb"></div></div></div></main>
-<main id="fin" class="hidden text-center bg-slate-800 p-6 rounded-2xl border border-slate-700"><div class="text-5xl">🏆</div><h2 class="text-2xl font-black text-amber-400">Quiz Sona Erdi!</h2><p class="text-sm text-slate-300 mb-3">Katılımınız için teşekkür ederiz!</p><div id="fb" class="text-left text-sm"></div></main>
+<link rel="stylesheet" href="sistem/oyun.css?v=20261214"><link rel="stylesheet" href="tanitim.css?v=20261214"><link rel="stylesheet" href="/nav.css?v=20261208t"><script src="/nav.js" defer></script>
+<style>
+body{background:radial-gradient(ellipse 90% 40% at 50% -6%,color-mix(in srgb,var(--c) 28%,transparent),transparent 70%) no-repeat fixed,var(--bg);transition:background .6s}
+body.in>.nav,body.in>.fab,body.in .qi{display:none!important}
+#oy{position:relative;max-width:480px;margin:0 auto;min-height:calc(100dvh - 62px);display:flex;flex-direction:column}
+body.in #oy{min-height:100dvh}
+/* Katılım */
+.join{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px 22px 36px;gap:14px}
+.join img{width:84px;margin:0 auto;animation:popIn .6s}
+.join h1{font-size:var(--t2,2.2rem);text-align:center;line-height:1.1}
+.join .s{text-align:center;font-size:.9rem;color:var(--muted);margin-top:-6px}
+#kod{text-align:center;font:700 1.9rem 'Texturina',serif;letter-spacing:.4em;padding-left:.4em;min-height:62px}
+.join .alt{text-align:center;font-size:.84rem;color:var(--muted)}.join .alt a{color:var(--gold)}
+/* Oyun kabuğu */
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line);background:rgba(14,11,9,.92);backdrop-filter:blur(8px)}
+.top img{width:32px;height:auto}
+.top .tn{flex:1;min-width:0}
+.top .tn b{display:block;font-size:.92rem;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .tn span{display:block;font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sc{text-align:right}.top .sc b{display:block;font:700 1.2rem 'Texturina',Georgia,serif;color:var(--gold);line-height:1}.top .sc span{font-size:.68rem;color:var(--muted)}
+.up{display:inline-block;color:var(--ok);font-weight:700;animation:popIn .5s}.dn{color:var(--bad)}
+#bd{position:relative;flex:1;display:flex;flex-direction:column;padding:16px;gap:14px;min-height:0;overflow:hidden}
+.rd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tim{display:flex;align-items:center;gap:8px;font:700 1rem ui-monospace,monospace;color:var(--c)}
+.tim i{width:70px;height:6px;border-radius:9px;background:var(--line);overflow:hidden;position:relative}
+.tim i::after{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--w,100%);background:var(--c);border-radius:9px;transition:width .25s linear}
+.tim.low{animation:pulseRed .5s ease-in-out infinite}.tim.low i::after{background:var(--bad)}
+.qt{padding:18px;border-radius:18px;background:var(--s1);border:1px solid var(--line);font-size:1.1rem;font-weight:600;line-height:1.4;color:var(--txt);animation:slideUp .4s}
+.opts{display:grid;gap:10px}
+.op{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border-radius:16px;background:var(--s2);border:1px solid var(--line);font-size:1rem;color:var(--txt);text-align:left;cursor:pointer;opacity:0;transform:translateY(14px);transition:opacity .35s,transform .35s cubic-bezier(.2,.8,.2,1),background .25s,border-color .25s,filter .3s;transition-delay:calc(var(--i)*90ms)}
+.in .op{opacity:1;transform:none}
+.op:disabled{cursor:default}
+.op b{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:700 1rem 'Texturina',serif;background:rgba(255,255,255,.06);color:var(--c);flex-shrink:0}
+.op.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,var(--s2))}
+.op.on b{background:var(--c);color:#140d08}
+.rev .op{transition-delay:0s}
+.rev .op:not(.ok){opacity:.35;filter:grayscale(.7)}
+.rev .op.on:not(.ok){opacity:.7;border-color:var(--bad)}
+.op.ok{border-color:var(--ok);background:rgba(63,191,127,.2);--g:rgba(63,191,127,.4);animation:glow 1.1s ease 2}
+.op.ok b{background:var(--ok);color:#0b2416}
+.dy{flex:1;display:grid;grid-template-rows:1fr 1fr;gap:12px;min-height:300px}
+.dy .op{flex-direction:column;justify-content:center;gap:6px;border-radius:24px;font:700 1.7rem 'Texturina',serif;border-width:2px}
+.dy .op svg{width:44px;height:44px;stroke-width:2.4}
+.dy .op[data-o=D]{background:rgba(63,191,127,.12);border-color:rgba(63,191,127,.55);color:#7fe0ad}
+.dy .op[data-o=Y]{background:rgba(229,83,75,.1);border-color:rgba(229,83,75,.5);color:#f08c86}
+.dy .op.on{box-shadow:0 0 0 4px rgba(255,255,255,.18) inset;filter:brightness(1.25)}
+.dy .op.on::after{content:"Seçimin";position:absolute;top:10px;right:14px;font:700 .7rem 'Inter',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);background:rgba(0,0,0,.35);padding:3px 8px;border-radius:999px}
+.hint{font-size:.82rem;color:var(--muted);text-align:center;min-height:1.3em}
+.hint.c{color:var(--c);font-weight:600}
+.res{padding:14px;border-radius:16px;text-align:center;font-weight:700;animation:popIn .45s}
+.res.y{background:rgba(63,191,127,.15);border:1px solid rgba(63,191,127,.5);color:#a9e9c5}
+.res.n{background:rgba(229,83,75,.12);border:1px solid rgba(229,83,75,.45);color:#f3aaa5}
+.res.b{background:var(--s1);border:1px solid var(--line);color:var(--muted)}
+.res small{display:block;font-weight:500;color:var(--soft);margin-top:4px;font-size:.82rem}
+/* Bekleme / tur girişi */
+.wait{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:10px;padding:10px}
+.wait .big{width:92px;height:92px;margin:0 auto 6px;border-radius:28px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.wait .big svg{width:44px;height:44px}
+.wait h2{font-size:1.6rem;line-height:1.15}
+.wait p{font-size:.92rem;color:var(--soft)}
+.go .big{animation:flipIn .7s cubic-bezier(.2,.8,.2,1) both}
+.go .k{animation:slideUp .4s .3s both}.go h2{animation:slam .6s .4s both}.go .wait>p{animation:slideUp .4s .7s both}
+.go .mini div{animation:slideUp .4s both;animation-delay:calc(.9s + var(--i)*.15s)}
+.mini{margin-top:10px;text-align:left;display:grid;gap:8px}
+.mini div{display:flex;gap:10px;font-size:.88rem;color:var(--soft);padding:10px 12px;border-radius:12px;background:var(--s1);border:1px solid var(--line)}
+.mini b{color:var(--c);font-family:'Texturina',serif}
+.pulse{animation:breathe 2.4s ease-in-out infinite}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+.chips span{font-size:.8rem;padding:5px 10px;border-radius:999px;background:var(--s1);border:1px solid var(--line);animation:popIn .4s both}
+.chips span.me{border-color:var(--gold);color:var(--gold)}
+/* Sıralama */
+.lb{display:grid;gap:6px}
+.lb div{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--s1);border:1px solid var(--line);font-size:.92rem;animation:slideUp .4s both;animation-delay:calc(var(--i)*60ms)}
+.lb div.me{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,var(--s1))}
+.lb em{width:24px;font:700 1rem 'Texturina',serif;font-style:normal;color:var(--gold);text-align:center}
+.lb span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--txt)}
+.lb b{font:700 1rem 'Texturina',serif;color:var(--txt)}
+.fin{text-align:center;display:grid;gap:6px;padding:10px 0}
+.fin .big{width:96px;height:96px;margin:0 auto;border-radius:30px;display:grid;place-items:center;color:var(--gold);background:rgba(224,178,90,.14);border:1px solid rgba(224,178,90,.45);animation:flipIn .8s both}
+.fin .big svg{width:48px;height:48px}
+.fin h2{font-size:2rem;animation:slam .6s .3s both}
+.fin p{color:var(--soft)}
+.cik{background:none;border:0;color:var(--muted);font-size:.8rem;text-decoration:underline;cursor:pointer;margin:6px auto 0;display:block;padding:8px}
+/* Katıldın işareti */
+.okov{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(14,11,9,.95);animation:fadeOut .4s 1.7s forwards}
+.okov svg{width:110px;height:110px}
+.okov circle,.okov path{fill:none;stroke:var(--ok);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.okov circle{stroke-dasharray:290;stroke-dashoffset:290;animation:draw .6s ease forwards;--len:290}.okov path{stroke-dasharray:70;stroke-dashoffset:70;animation:draw .35s .5s ease forwards;--len:70}
+.okov h3{font-size:1.6rem;animation:slideUp .4s .6s both}
+@keyframes fadeOut{to{opacity:0;visibility:hidden}}
+</style></head>
+<body>
+<div id="oy">
+ <section class="join" id="v-katil">
+  <img src="/assets/logo_beyaz_kenar_yazisiz.webp" alt="Tavern Games">
+  <h1 id="ja">Quiz Night</h1><p class="s" id="js">Oda kodu büyük ekranda yazıyor</p>
+  <div><label class="lbl" for="kod">Oda kodu</label><input id="kod" class="inp" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="····"></div>
+  <div><label class="lbl" for="tad">Takım adı</label><input id="tad" class="inp" maxlength="24" autocomplete="off" placeholder="Örn. Kadıköy Baykuşları"></div>
+  <button class="btn p big" id="kat">Katıl</button>
+  <p class="err" id="jerr" role="alert" style="text-align:center"></p>
+  <p class="alt"><a href="/quiz/oyunlar/">Hangi oyunları oynuyoruz?</a></p>
+ </section>
+ <div id="v-oyun" hidden style="flex:1;display:flex;flex-direction:column">
+  <div class="top"><img src="/assets/logo_beyaz_kenar_yazisiz.webp" alt=""><div class="tn"><b id="mt"></b><span id="ms"></span></div><div class="sc"><b id="mp">0</b><span id="mr"></span></div></div>
+  <div id="bd" aria-live="polite"></div>
+ </div>
 </div>
 <div class="qi" id="quizInfo">
  <section class="qi-sec">
@@ -39,9 +127,9 @@
    <p class="qi-k">Nasıl oynanır?</p>
    <h2>Dört adımda yarışmadasın</h2>
    <ol class="qi-steps">
-    <li><i>1</i><div><b>Şifreyi al</b><span>Etkinlikte moderatörden etkinlik şifresini al.</span></div></li>
-    <li><i>2</i><div><b>Odaya katıl</b><span>Bu sayfanın en üstüne şifreyi ve takım adını yaz, odaya katıl.</span></div></li>
-    <li><i>3</i><div><b>Soruyu dinle</b><span>Moderatör soruyu sesli okur. Süre başlayınca cevabını telefondan seç.</span></div></li>
+    <li><i>1</i><div><b>Oda kodunu al</b><span>Kod büyük ekranda yazıyor; QR'ı okutursan bu sayfa açılır.</span></div></li>
+    <li><i>2</i><div><b>Odaya katıl</b><span>Bu sayfanın en üstüne kodu ve takım adını yaz, katıl.</span></div></li>
+    <li><i>3</i><div><b>Oyunu oyna</b><span>Her turda başka bir oyun: quiz, doğru mu yanlış mı ve daha fazlası. Telefonun o anki oyuna göre değişir.</span></div></li>
     <li><i>4</i><div><b>Sonucu gör</b><span>Her sorudan sonra doğru cevap açıklanır, sıralama canlı güncellenir.</span></div></li>
    </ol>
   </div>
@@ -75,7 +163,7 @@
    <h2>Takımını topla, gel</h2>
    <p>Yaklaşan tarihler bilet sayfasında. Yeni tarihleri ilk duymak için Instagram'ı takip et.</p>
    <ul class="qi-days" id="qiDays"></ul>
-   <div class="qi-btns"><a class="qi-btn" href="/bilet/">Bilet al</a><a class="qi-btn ghost" href="https://www.instagram.com/taverngamesclub/" target="_blank" rel="noopener">Instagram</a></div>
+   <div class="qi-btns"><a class="qi-btn" href="/bilet/">Bilet al</a><a class="qi-btn ghost" href="/quiz/oyunlar/">Oyunlar</a><a class="qi-btn ghost" href="https://www.instagram.com/taverngamesclub/" target="_blank" rel="noopener">Instagram</a></div>
   </div></div>
  </section>
  <p class="qi-foot"><a href="/etkinlik/">Şirketine ya da grubuna özel quiz</a> · © Tavern Games Club</p>
@@ -94,41 +182,79 @@ fetch('https://docs.google.com/spreadsheets/d/'+ID+'/gviz/tq?tqx=out:json&sheet=
   b.textContent=v.dt.getDate()+' '+AY[v.dt.getMonth()]+' '+GUN[v.dt.getDay()];s.textContent=p2(v.dt.getHours())+':'+p2(v.dt.getMinutes())+(v.yer?' · '+v.yer:'');
   a.append(b,s);li.append(a);l.append(li)})}).catch(()=>{})})();
 </script>
+<script src="sistem/veri.js?v=20261214"></script>
+<script src="sistem/oyunlar.js?v=20261214"></script>
+<script src="sistem/anim.js?v=20261214"></script>
 <script>
-const auth=firebase.auth();let uid,teams={},sc={},st=null,mine=null,qKey=null,aRef=null,joined=false,started=0,lastUp=null;
-auth.onAuthStateChanged(u=>{
- if(!u)return auth.signInAnonymously().catch(()=>$('err').textContent='Bağlantı kurulamadı, sayfayı yenileyin.');
- if(!u.isAnonymous){$('err').textContent='Bu tarayıcıda moderatör girişi açık. Oyuncu ekranını gizli pencerede açın.';$('bj').disabled=true;return}
- uid=u.uid;if(started++)return;
- db.ref('config/public').on('value',s=>{const c=s.val()||{};$('title').textContent=c.name||'Quiz Night';$('date').textContent=c.date||''});
- db.ref('teams').on('value',s=>{teams=s.val()||{};joined=!!teams[uid];render()});
- db.ref('scores').on('value',s=>{sc=s.val()||{};render()});
- db.ref('state').on('value',s=>{st=s.val();watch();render()});
- setInterval(tick,250)});
-function watch(){const k=st&&st.qKey;if(k===qKey)return;if(aRef)aRef.off();qKey=k;mine=null;if(!k)return;aRef=db.ref('answers/'+k+'/'+uid);aRef.on('value',s=>{mine=s.val();render()})}
-function show(id){document.querySelectorAll('main').forEach(m=>m.classList.toggle('hidden',m.id!=id))}
-function tick(){if(!st)return;const l=left(st),up=st.status=='question'&&l!==null&&l<=0;
- $('timer').textContent=st.status=='revealed'||up?'Süre Bitti':l===null?'Bekleniyor...':l+'s';if(up!==lastUp){lastUp=up;render()}}
-function render(){
- $('me').classList.toggle('hidden',!joined);if(joined)$('mn').textContent=teams[uid].name;
- board($('lb'),teams,sc,uid);board($('fb'),teams,sc,uid);$('tl').replaceChildren(...Object.values(teams).map(t=>h('li','text-slate-300',t.name)));
- if(!st)return show('login');if(st.status=='finished')return show('fin');if(!joined)return show('login');if(st.status=='lobby')return show('lobby');
- show('quiz');const rev=st.status=='revealed',l=left(st),up=l!==null&&l<=0,ts=st.endsAt>0;
- $('qn').textContent='Soru '+st.currentQuestion+' / '+st.total;$('qt').textContent=st.qText;
- const box=$('opts');box.replaceChildren();
- L.forEach(o=>{const ok=rev&&o==st.correct,bad=rev&&o==mine&&o!=st.correct;
-  const b=h('button','w-full text-left p-4 rounded-xl border bg-slate-800 disabled:opacity-80 '+(ok?'border-green-500 !bg-green-500/20 text-green-400 font-bold':bad?'border-red-500 !bg-red-500/20 text-red-400':o==mine?'border-amber-400 !bg-amber-500/25 text-amber-300 font-bold':'border-slate-700'),o+') '+st[o]+(ok?'  ✅':bad?'  ❌':o==mine?'  ✔':''));
-  b.disabled=rev||up||!ts;b.onclick=()=>pick(o);box.append(b)});
- const tt=$('toast');
- if(!ts&&!rev){tt.textContent='⏱️ Moderatörün süreyi başlatması bekleniyor...';tt.className='text-center text-xs text-amber-400 font-bold animate-pulse';tt.dataset.w=1}
- else if(tt.dataset.w){tt.textContent='';tt.className='text-center text-xs text-red-400';delete tt.dataset.w}
- $('foot').classList.toggle('hidden',!rev);
- $('fbk').textContent=mine==st.correct?'Tebrikler! Doğru Cevap 🎉':mine?'Maalesef Yanlış Cevap ❌':'Cevap vermediniz'}
-function pick(o){$('toast').textContent='';db.ref().update({['answers/'+qKey+'/'+uid]:o,['answered/'+qKey+'/'+uid]:true}).catch(()=>{$('toast').textContent='Süre doldu, cevap kaydedilmedi.'})}
-async function go(){const p=$('pw').value.trim(),n=$('tn').value.trim().slice(0,24),e=$('err');e.textContent='';
- if(!n)return e.textContent='Lütfen grup isminizi giriniz!';
- try{await db.ref('joins/'+uid).set(p)}catch(x){return e.textContent=x.code=='PERMISSION_DENIED'?'Etkinlik şifresi hatalı!':'Bağlantı hatası: '+x.code}
- const low=Object.values(teams).map(t=>(t.name||'').toLowerCase());let f=n,i=1;while(low.includes(f.toLowerCase()))f=n+' '+(++i);
- db.ref('teams/'+uid).set({name:f}).catch(()=>e.textContent='Katılım başarısız, tekrar deneyin.')}
-function out(){if(confirm('Çıkış yapmak istediğinize emin misiniz?'))db.ref('teams/'+uid).remove()}
-</script><script>floaters(16)</script></body></html>
+let uid=null,S={},teams={},sc={},pub={},benim=null,sonuc=null,aOff=null,rOff=null,izKey=null,gorunum='',acildi='',oncekiSira=null,oncekiPuan=null,katildiGoster=false;
+const bd=$('#bd');
+V.oyuncu((u,hata)=>{if(!u){$('#jerr').textContent=hata;$('#kat').disabled=true;return}uid=u;
+ V.on('pub',v=>{pub=v||{};$('#ja').textContent=pub.ad||'Quiz Night';$('#js').textContent=pub.alt||'Oda kodu büyük ekranda yazıyor'});
+ V.on('state',v=>{S=v||{faz:'lobi'};izle();ciz()});
+ V.on('teams',v=>{teams=v||{};ciz()});
+ V.on('scores',v=>{sc=v||{};ust()});
+ setInterval(tik,250)});
+function izle(){const k=S.qKey||null;if(k===izKey)return;aOff&&aOff();rOff&&rOff();izKey=k;benim=null;sonuc=null;
+ if(k){aOff=V.on('answers/'+k+'/'+uid,v=>{benim=v;secimi()});rOff=V.on('results/'+k+'/'+uid,v=>{sonuc=v;if(S.faz==='acik')ac()})}}
+const katildi=()=>!!(uid&&teams[uid]);
+function ust(){if(!katildi())return;const sr=siralar(teams,sc),r=sr[uid],p=sc[uid]||0,mp=$('#mp');
+ if(oncekiPuan!==null&&p!==oncekiPuan)A.count(mp,oncekiPuan,p,800);else mp.textContent=p;
+ const mr=$('#mr');if(oncekiSira&&r<oncekiSira)mr.innerHTML='<span class="up">▲</span> '+r+'. sırada';else if(oncekiSira&&r>oncekiSira)mr.innerHTML='<span class="dn">▼</span> '+r+'. sırada';else mr.textContent=r+'. sırada';
+ oncekiSira=r;oncekiPuan=p}
+function ciz(){const k=katildi();document.body.classList.toggle('in',k);$('#v-katil').hidden=k;$('#v-oyun').hidden=!k;if(!k){gorunum='';return}
+ const g=OYUN[S.oyun],f=S.faz||'lobi';document.documentElement.style.setProperty('--c',g&&f!=='lobi'&&f!=='bitti'?g.renk:'#e0b25a');
+ $('#mt').textContent=teams[uid].name;$('#ms').textContent=(pub.ad?pub.ad+' · ':'')+(g&&(f==='soru'||f==='acik')?(S.turAd||g.ad)+' · '+S.si+'/'+S.sn:f==='giris'?'Tur '+(S.tn||1)+' / '+(S.ts||1):'Quiz Night');
+ ust();
+ const key=f==='soru'||f==='acik'?'q'+S.qKey:f==='skor'||f==='bitti'?f+Object.keys(teams).length+JSON.stringify(sc):f+(S.turId||'')+(f==='lobi'?Object.keys(teams).join():'');
+ if(key!==gorunum){gorunum=key;({lobi,giris,soru,acik:soru,skor:tablo,bitti:final}[f]||lobi)()}
+ if(f==='acik')ac()}
+/* Görünümler */
+function lobi(){bd.innerHTML='<div class="wait"><div class="big pulse">'+ikon('takim')+'</div><p class="k">Lobi</p><h2>Katıldın!</h2><p>Moderatör ilk turu başlatınca telefonun oyuna dönüşür. Gözün büyük ekranda olsun.</p><div class="chips" id="ch"></div><button class="cik" id="ck">Takımdan çık</button></div>';
+ const ch=$('#ch');Object.keys(teams).forEach((u,i)=>{const s=el('span',u===uid?'me':'',teams[u].name);s.style.animationDelay=i*40+'ms';ch.append(s)});
+ $('#ck').onclick=async()=>{if(await onay('Takımdan çıkılsın mı?','Takım listeden silinir; yeniden kodla katılabilirsin.','Çık'))V.set('teams/'+uid,null)};
+ if(katildiGoster){katildiGoster=false;const o=el('div','okov');o.innerHTML='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/><path d="M30 52l13 13 27-29"/></svg><h3>Katıldın!</h3>';bd.append(o);setTimeout(()=>o.remove(),2300)}}
+function giris(){const g=OYUN[S.oyun]||OYUN.quiz;bd.innerHTML='<div class="wait go"><div class="big">'+ikon(g.ikon)+'</div><p class="k">Tur '+(S.tn||1)+' / '+(S.ts||1)+'</p><h2></h2><p></p><div class="mini"></div></div>';
+ $('h2',bd).textContent=S.turAd||g.ad;$('.wait>p:not(.k)',bd).textContent=S.turAd&&S.turAd!==g.ad?g.ad:'Birazdan başlıyor.';
+ kuralMetni(S.oyun,S.puan).forEach((x,i)=>{const d=el('div');d.style.setProperty('--i',i);d.append(el('b','',i+1),el('span','',x));$('.mini',bd).append(d)})}
+function soru(){const g=OYUN[S.oyun]||OYUN.quiz,q=S.soru||{};acildi='';
+ bd.innerHTML='<div class="rd"><span class="chip c"></span><span class="tim"><b></b><i></i></span></div>';$('.chip',bd).textContent=S.turAd||g.ad;
+ if(g.tip==='sik'){bd.append(el('div','qt',q.t||''));const o=el('div','opts');g.secenek.forEach((x,i)=>{if(!q[x])return;const b=el('button','op');b.dataset.o=x;b.style.setProperty('--i',i);b.append(el('b','',x),el('span','',q[x]));b.onclick=()=>sec(x,b);o.append(b)});bd.append(o)}
+ else{bd.append(el('div','qt',q.t||''));const o=el('div','opts dy');g.secenek.forEach((x,i)=>{const b=el('button','op');b.dataset.o=x;b.style.setProperty('--i',i);b.innerHTML=ikon(x==='D'?'ok':'x');b.append(SIK_AD[x]);b.onclick=()=>sec(x,b);o.append(b)});bd.append(o)}
+ bd.append(Object.assign(el('p','hint'),{id:'hn'}));
+ requestAnimationFrame(()=>requestAnimationFrame(()=>bd.classList.add('in')));bd.classList.remove('rev');secimi();tik()}
+function acilabilir(){return S.faz==='soru'&&S.endsAt>0&&V.now()<S.endsAt}
+function secimi(){$$('.op',bd).forEach(b=>{b.classList.toggle('on',b.dataset.o===benim);b.disabled=!acilabilir()})}
+function sec(o,b){if(!acilabilir())return;A.press(b);benim=o;secimi();try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+ V.update({['answers/'+S.qKey+'/'+uid]:o,['answered/'+S.qKey+'/'+uid]:true}).catch(()=>{bildir('Süre doldu, cevap kaydedilmedi.');benim=null;secimi()})}
+function tik(){if(S.faz!=='soru'&&S.faz!=='acik')return;const t=$('.tim',bd),hn=$('#hn');if(!t)return;const l=kalan(S),bt=$('b',t);
+ if(S.faz==='acik'){bt.textContent='Bitti';t.style.setProperty('--w','0%');t.classList.remove('low');return}
+ if(l===null){bt.textContent=S.sure+' sn';t.style.setProperty('--w','100%');if(hn){hn.textContent='Moderatör süreyi başlatınca seçebilirsin';hn.className='hint'}}
+ else{bt.textContent=l+' sn';t.style.setProperty('--w',(S.dur?Math.max(0,(S.endsAt-V.now())/(S.dur*10)):0)+'%');t.classList.toggle('low',l<=5&&l>0);
+  if(hn){hn.className='hint c';hn.textContent=l<=0?'Süre doldu':benim?'Seçimin kaydedildi; süre bitene kadar değiştirebilirsin':'Takımca karar verin, bir seçeneğe dokunun'}}
+ const ac2=acilabilir();$$('.op',bd).forEach(b=>{if(b.disabled===ac2)b.disabled=!ac2})}
+function ac(){if(S.faz!=='acik'||acildi===S.qKey+(sonuc?'1':'0'))return;const ilk=!acildi.startsWith(S.qKey);acildi=S.qKey+(sonuc?'1':'0');
+ bd.classList.add('rev');$$('.op',bd).forEach(b=>{b.disabled=true;b.classList.toggle('ok',b.dataset.o===S.dogru)});tik();
+ const hn=$('#hn');if(hn){hn.textContent='';hn.className='hint'}
+ let r=$('.res',bd);if(!r){r=el('div','res');bd.append(r)}
+ const dog=benim&&benim===S.dogru,g=OYUN[S.oyun]||OYUN.quiz,dAd=g.tip==='dy'?SIK_AD[S.dogru]:S.dogru+') '+((S.soru||{})[S.dogru]||'');
+ r.className='res '+(dog?'y':benim?'n':'b');r.textContent=dog?'Doğru! +'+(S.puan||0)+' puan':benim?'Yanlış. Doğru cevap: '+dAd:'Cevap vermediniz. Doğru cevap: '+dAd;
+ if(S.aciklama){const s=el('small','',S.aciklama);r.append(s)}
+ if(ilk){const okb=$('.op.ok',bd);if(dog&&okb){A.burst(okb,bd,30);A.splash(bd,'Doğru! +'+(S.puan||0),'#7fe0ad','2.2rem',1.5)}else if(benim){const my=$('.op.on',bd);my&&A.re(my,'shake .45s')}}}
+function tablo(){const sr=siralar(teams,sc);bd.innerHTML='<div class="wait" style="flex:0;padding-top:6px"><p class="k">'+(S.si>=S.sn?'Tur '+(S.tn||1)+' bitti':'Ara sıralama')+'</p><h2>Sıralama</h2></div><div class="lb"></div>';
+ sirala(teams,sc).forEach((u,i)=>{const d=el('div',u===uid?'me':'');d.style.setProperty('--i',i);d.append(el('em','',sr[u]),el('span','',teams[u].name),el('b','',sc[u]||0));$('.lb',bd).append(d)})}
+function final(){const sr=siralar(teams,sc),r=sr[uid];bd.innerHTML='<div class="fin"><div class="big">'+ikon('kupa')+'</div><p class="k" style="--c:var(--gold)">Gece bitti</p><h2></h2><p class="fs"></p></div><div class="lb"></div><button class="cik" id="ck">Takımdan çık</button>';
+ $('.fin h2',bd).textContent=r===1?'Şampiyon sizsiniz!':r+'. oldunuz';$('.fin .fs',bd).textContent=(sc[uid]||0)+' puan · Katıldığınız için teşekkürler!';
+ sirala(teams,sc).forEach((u,i)=>{const d=el('div',u===uid?'me':'');d.style.setProperty('--i',i);d.append(el('em','',sr[u]),el('span','',teams[u].name),el('b','',sc[u]||0));$('.lb',bd).append(d)});
+ $('#ck').onclick=()=>V.set('teams/'+uid,null);if(r<=3)setTimeout(()=>A.confetti(bd,r===1?120:60),500)}
+/* Katılım */
+$('#kod').oninput=e=>{e.target.value=e.target.value.replace(/\D/g,'')};
+$('#tad').onkeydown=e=>{if(e.key==='Enter')$('#kat').click()};
+$('#kat').onclick=async()=>{const k=$('#kod').value.trim(),n=$('#tad').value.trim().replace(/\s+/g,' ').slice(0,24),e=$('#jerr');e.textContent='';
+ if(!uid)return;if(k.length<4)return e.textContent='Oda kodunu yaz (büyük ekranda).';if(!n)return e.textContent='Takım adını yaz.';
+ const b=$('#kat');b.disabled=true;A.press(b);
+ try{await V.set('joins/'+uid,k)}catch(x){b.disabled=false;return e.textContent=x.code==='PERMISSION_DENIED'?'Oda kodu hatalı.':'Bağlantı hatası, tekrar dene.'}
+ const kucuk=Object.entries(teams).filter(([u])=>u!==uid).map(([,t])=>(t.name||'').toLocaleLowerCase('tr'));let ad=n,i=1;while(kucuk.includes(ad.toLocaleLowerCase('tr')))ad=n+' '+(++i);
+ katildiGoster=true;V.set('teams/'+uid,{name:ad}).then(()=>{b.disabled=false}).catch(()=>{b.disabled=false;katildiGoster=false;e.textContent='Katılım başarısız, tekrar dene.'})};
+const qk=new URLSearchParams(location.search).get('kod');if(qk)$('#kod').value=qk.replace(/\D/g,'');
+</script>
+</body></html>

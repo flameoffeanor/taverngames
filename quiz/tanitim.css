@@ -1,10 +1,5 @@
 :root{--t1:clamp(1.9rem,5vw,2.9rem);--t2:clamp(2rem,4.4vw,2.7rem);--t3:1.15rem}
 /* Quiz Night tanıtımı: giriş ekranının altında. Takım odaya katılınca (giriş kartı gizlenince) tanıtım ve yüzen düğmeler kaybolur. */
-body:has(#login.hidden) .qi,body:has(#login.hidden)>.fab{display:none}
-.oyun{position:relative;z-index:1}
-.oyun>header:not(:has(#me:not(.hidden))){display:none}
-#login h1,#login h2{font-family:'Texturina',Georgia,serif;letter-spacing:.01em}
-#login #title{font-size:var(--t2);line-height:1.1}
 
 .qi{--q:#b48be0;--qd:#7448ad;--bg:#1a1329;--line:#3f3157;color:#e8def5;overflow:hidden;font-family:'Inter',system-ui,sans-serif;margin-top:28px}
 .qi-sec{position:relative;display:flex;align-items:center;min-height:clamp(420px,70vh,600px);padding:64px 0}

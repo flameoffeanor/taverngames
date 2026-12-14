@@ -1,0 +1,44 @@
+// Quiz Night oyun sistemi (qn/) için Firebase Realtime Database kuralları.
+// Canlıya alırken Firebase konsolundaki mevcut kurallara "qn" düğümü olarak eklenir.
+// MOD_KOSULU, mevcut kurallarda moderatörü tanıyan koşulla değiştirilir (ör. auth.token.email === '...').
+{
+  "qn": {
+    ".read": "MOD_KOSULU",
+    ".write": "MOD_KOSULU",
+    "pub": { ".read": true },
+    "state": { ".read": "auth != null" },
+    "scores": { ".read": "auth != null" },
+    "results": { ".read": "auth != null" },
+    "teams": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && (!newData.exists() || root.child('qn/joins/' + $uid).val() === root.child('qn/priv/kod').val())",
+        ".validate": "!newData.exists() || (newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 24)"
+      }
+    },
+    "joins": {
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.val() === root.child('qn/priv/kod').val()"
+      }
+    },
+    "answers": {
+      "$q": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid && root.child('qn/teams/' + $uid).exists() && root.child('qn/state/qKey').val() === $q && root.child('qn/state/faz').val() === 'soru' && root.child('qn/state/endsAt').val() > 0 && now < root.child('qn/state/endsAt').val() + 1500",
+          ".validate": "newData.isString() && newData.val().length <= 2"
+        }
+      }
+    },
+    "answered": {
+      ".read": "auth != null",
+      "$q": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && root.child('qn/teams/' + $uid).exists() && root.child('qn/state/qKey').val() === $q && root.child('qn/state/faz').val() === 'soru' && root.child('qn/state/endsAt').val() > 0 && now < root.child('qn/state/endsAt').val() + 1500",
+          ".validate": "newData.val() === true"
+        }
+      }
+    }
+  }
+}
