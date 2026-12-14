@@ -83,3 +83,8 @@ function onay(baslik,metin,evet='Evet',tehlike=false){return new Promise(ok=>{co
  const kapa=v=>{d.remove();ok(v)};h.onclick=()=>kapa(false);e.onclick=()=>kapa(true);d.onclick=x=>{if(x.target===d)kapa(false)};
  b.append(h,e);k.append(el('h3','',baslik),el('p','',metin),b);d.append(k);document.body.append(d);e.focus()})}
 function bildir(m,ms=2200){const t=el('div','toast',m);t.setAttribute('role','status');document.body.append(t);setTimeout(()=>t.remove(),ms)}
+// Büyük harfe çevrilen (text-transform:uppercase) yazılarda İngilizce kelimeler Türkçe kuralla "QUİZ" olmasın
+(function(){const R=/\b(quiz|night)\b/gi,duz=n=>{const p=n.parentElement;if(!p||!R.test(n.data))return;R.lastIndex=0;if(getComputedStyle(p).textTransform==='uppercase'){const y=n.data.replace(R,w=>w.toUpperCase());if(y!==n.data)n.data=y}};
+ const tara=k=>{if(k.nodeType===3)return duz(k);if(k.nodeType!==1)return;const w=document.createTreeWalker(k,4);let n;while(n=w.nextNode())duz(n)};
+ const bas=()=>{tara(document.body);new MutationObserver(m=>m.forEach(x=>{x.addedNodes.forEach(tara);if(x.type==='characterData')duz(x.target)})).observe(document.body,{childList:true,subtree:true,characterData:true})};
+ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',bas):bas()})();
