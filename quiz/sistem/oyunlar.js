@@ -1,15 +1,15 @@
 /* Quiz Night oyun tanımları. Yeni oyun eklemek için buraya bir kayıt eklenir;
    oyuncu, moderatör ve büyük ekran oyunu buradan tanır. */
 const OYUN={
- quiz:{ad:'Quiz',renk:'#b48be0',ikon:'quiz',tip:'sik',sure:20,puan:10,
-  kurallar:['Soru büyük ekranda, şıklar telefonunda.','Süre bitmeden takımca bir şık seç; son seçimin geçerli.','Her doğru cevap {p} puan.'],
+ quiz:{ad:'Quiz',renk:'#b48be0',ikon:'quiz',tip:'sik',sure:20,puan:10,mod:'takim',
+  kurallar:['Soru büyük ekranda, şıklar telefonunda.','Süre bitmeden {kim} bir şık seç; son seçim geçerli.','Her doğru cevap {hedef} {p} puan.'],
   sutunlar:['No','Soru','A','B','C','D','Doğru'],ornek:[['1','Satrançta hangi taş yalnızca çapraz hareket eder?','Kale','Fil','At','Vezir','B']],
   oku(r){const d=(r[6]||'').trim().toUpperCase();const q={t:(r[1]||'').trim(),A:(r[2]||'').trim(),B:(r[3]||'').trim(),C:(r[4]||'').trim(),D:(r[5]||'').trim(),d};
    return q.t&&/^[A-D]$/.test(d)&&q[d]?q:null},
   acik:q=>({t:q.t,A:q.A,B:q.B,C:q.C,D:q.D}),
   secenek:['A','B','C','D']},
- dy:{ad:'Doğru mu, Yanlış mı?',renk:'#4fb3a9',ikon:'dy',tip:'dy',sure:10,puan:10,
-  kurallar:['Ekranda bir iddia çıkar.','Süre bitmeden Doğru ya da Yanlış’a bas.','Her doğru tahmin {p} puan.'],
+ dy:{ad:'Doğru mu, Yanlış mı?',renk:'#4fb3a9',ikon:'dy',tip:'dy',sure:10,puan:10,mod:'takim',
+  kurallar:['Ekranda bir iddia çıkar.','Süre bitmeden {kim} Doğru ya da Yanlış’a basın.','Her doğru tahmin {hedef} {p} puan.'],
   sutunlar:['No','İfade','Doğru/Yanlış','Açıklama'],ornek:[['1','Ahtapotların üç kalbi vardır.','Doğru','İki kalp solungaçlara, biri vücuda kan pompalar.']],
   oku(r){const t=(r[1]||'').trim(),c=(r[2]||'').trim().toLocaleLowerCase('tr');const d=/^(d|doğru|dogru|evet|true|1)$/.test(c)?'D':/^(y|yanlış|yanlis|hayır|hayir|false|0)$/.test(c)?'Y':'';
    return t&&d?{t,d,a:(r[3]||'').trim()}:null},
@@ -64,4 +64,6 @@ function sheetCsv(link){const m=String(link).match(/\/d\/([\w-]+)/),g=String(lin
   .catch(e=>{throw new Error('Sheet okunamadı. Paylaşım "Bağlantıya sahip herkes görüntüleyebilir" olmalı.')})}
 function sablonCsv(oyun){const o=OYUN[oyun],q=v=>/[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
  return '﻿'+[o.sutunlar,...o.ornek].map(r=>r.map(q).join(',')).join('\n')}
-function kuralMetni(oyun,puan){return OYUN[oyun].kurallar.map(k=>k.replace('{p}',puan))}
+/* Tur türü: 'takim' (puan takıma, takımdan herhangi bir telefon cevaplar) ya da 'birey' (herkes kendi telefonundan, puan kişiye) */
+const MOD_AD={takim:'Takım turu',birey:'Bireysel tur'};
+function kuralMetni(oyun,puan,mod){const b=mod==='birey';return OYUN[oyun].kurallar.map(k=>k.replace('{p}',puan).replace('{kim}',b?'herkes kendi telefonundan':'takımca').replace('{hedef}',b?'sana':'takımına'))}

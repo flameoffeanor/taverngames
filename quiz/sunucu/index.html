@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="theme-color" content="#0e0b09">
 <title>Moderatör | Quiz Night</title><link rel="icon" type="image/png" href="/favicon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Texturina:opsz,wght@12..72,500;12..72,700&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../sistem/oyun.css?v=20261214">
+<link rel="stylesheet" href="../sistem/oyun.css?v=20261215">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -116,17 +116,18 @@ main{min-width:0;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
  </section>
 
  <section class="pane" id="t-takim" hidden>
-  <div class="card"><h3 id="tkh">Takımlar</h3><p class="muted">Puanı düzeltmek ya da takımı çıkarmak için satıra dokun.</p></div>
+  <div class="card"><h3 id="tkh">Takımlar</h3><p class="muted">Takım adını, puanını düzeltmek ya da takımı çıkarmak için satıra dokun. Oyuncuyu başka takıma taşımak için aşağıdaki oyuncu listesini kullan.</p></div>
   <div class="rows" id="tkl"></div>
  </section>
 
  <section class="pane" id="t-prog" hidden>
-  <div class="card"><h3>Gecenin programı</h3><p class="muted">Turlar sırayla oynanır. Puanlar bütün turlar boyunca toplanır. Bir turu sırası gelmeden oynatmak için yanındaki Başlat düğmesine bas.</p></div>
+  <div class="card"><h3>Gecenin programı</h3><p class="muted">Turlar sırayla oynanır. Takım turlarının puanı takıma, bireysel turların puanı kişiye yazılır; ikisi ayrı tablolarda toplanır. Türü değiştirmek için turdaki Takım/Bireysel etiketine dokun. Bir turu sırası gelmeden oynatmak için yanındaki Başlat düğmesine bas.</p></div>
   <div class="rows" id="pl"></div>
   <details class="card" id="ekle"><summary style="cursor:pointer;font-weight:700;color:var(--gold);list-style:none;display:flex;align-items:center;gap:8px"><svg data-i="arti"></svg>Tur ekle</summary>
    <div class="form" style="margin-top:14px">
     <div><label class="lbl" for="po">Oyun</label><select id="po" class="inp"></select></div>
     <div><label class="lbl" for="pa">Tur adı</label><input id="pa" class="inp" placeholder="Örn. Genel Kültür" maxlength="40"></div>
+    <div><label class="lbl" for="pm">Puanlama</label><select id="pm" class="inp"><option value="takim">Takım turu: takımdan bir cevap, puan takıma</option><option value="birey">Bireysel tur: herkes kendi cevaplar, puan kişiye</option></select></div>
     <div class="f2"><div><label class="lbl" for="pd">Süre (sn)</label><input id="pd" class="inp" type="number" min="5" max="180"></div><div><label class="lbl" for="pp">Doğru cevap puanı</label><input id="pp" class="inp" type="number" min="1" max="100"></div></div>
     <div><label class="lbl" for="ps2">Sorular: Google Sheets linki</label><input id="ps2" class="inp" placeholder="https://docs.google.com/spreadsheets/d/…"></div>
     <p class="hint">Sheet paylaşımı "Bağlantıya sahip herkes görüntüleyebilir" olmalı. Sütunlar: <span id="psu"></span>. <a href="#" id="sab">Örnek dosyayı indir</a>.</p>
@@ -146,18 +147,18 @@ main{min-width:0;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
    <div class="f2"><a class="btn" href="../ekran/" target="_blank" rel="noopener"><svg data-i="tv"></svg>Büyük ekranı aç</a><a class="btn" href="../" target="_blank" rel="noopener"><svg data-i="tel"></svg>Oyuncu sayfası</a></div></div>
   <div class="card danger-z form"><h3>Geceyi kapat</h3>
    <button class="btn w" id="xb"><svg data-i="kupa"></svg>Geceyi bitir (final ekranı)</button>
-   <button class="btn w" id="xs"><svg data-i="cop"></svg>Takımları ve puanları sıfırla</button>
-   <p class="hint">Sıfırlama programı silmez; yalnızca takımları, cevapları ve puanları temizler. Yeni bir gece başlarken kullan.</p></div>
+   <button class="btn w" id="xs"><svg data-i="cop"></svg>Oyuncuları, takımları ve puanları sıfırla</button>
+   <p class="hint">Sıfırlama programı silmez; yalnızca oyuncuları, takımları, cevapları ve puanları temizler. Yeni bir gece başlarken kullan.</p></div>
   <button class="btn ghost w" id="co" hidden><svg data-i="cikis"></svg>Çıkış yap</button>
  </section>
 </main>
 </div>
 
-<script src="../sistem/veri.js?v=20261214b"></script>
-<script src="../sistem/oyunlar.js?v=20261214"></script>
+<script src="../sistem/veri.js?v=20261215"></script>
+<script src="../sistem/oyunlar.js?v=20261215"></script>
 <script>
 ikonla();
-let S={},P=[],teams={},sc={},pub={},kod='',ans={},ansOff=null,ansKey=null,otoT=null,basladi=0;
+let S={},P=[],teams={},players={},sc={},psc={},pub={},kod='',ans={},ansOff=null,ansKey=null,otoT=null,basladi=0;
 const tur=()=>P.find(t=>t.id===S.turId),turNo=()=>P.findIndex(t=>t.id===S.turId);
 
 /* ---- Giriş ---- */
@@ -174,6 +175,8 @@ function baslat(){
  V.on('program',v=>{P=Array.isArray(v)?v.filter(Boolean):Object.values(v||{});ciz();cizProgram()});
  V.on('teams',v=>{teams=v||{};ciz();cizTakim()});
  V.on('scores',v=>{sc=v||{};ciz();cizTakim()});
+ V.on('players',v=>{players=v||{};ciz();cizTakim()});
+ V.on('pscores',v=>{psc=v||{};ciz();cizTakim()});
  V.on('pub',v=>{pub=v||{};doldur()});
  V.on('priv/kod',v=>{kod=v||'';doldur();if(!v)V.set('priv/kod',yeniKod())});
  setInterval(tik,250);
@@ -187,8 +190,11 @@ function izle(){const k=S.qKey||null;if(k===ansKey)return;ansOff&&ansOff();ansKe
 /* ---- Eylemler ---- */
 async function turBaslat(id){const t=P.find(x=>x.id===id);if(!t||!t.sorular||!t.sorular.length)return bildir('Bu turda soru yok.');
  if(['soru'].includes(S.faz)&&!await onay('Tur değişsin mi?','Şu an bir soru açık. Yeni tura geçilirse bu sorunun puanı verilmez.','Geç'))return;
- clearTimeout(otoT);const r=siralar(teams,sc);
- await V.update({'sira0':Object.keys(r).length?r:null,'state':{faz:'giris',tn:P.indexOf(t)+1,ts:P.length,turId:t.id,oyun:t.oyun,turAd:t.ad,puan:t.puan,sure:t.sure,si:0,sn:t.sorular.length}})}
+ clearTimeout(otoT);const r=siralar(teams,sc),pr=siralar(oyuncular(players,teams),psc);
+ await V.update({'sira0':Object.keys(r).length?r:null,'psira0':Object.keys(pr).length?pr:null,'state':{faz:'giris',tn:P.indexOf(t)+1,ts:P.length,turId:t.id,oyun:t.oyun,mod:turMod(t),turAd:t.ad,puan:t.puan,sure:t.sure,si:0,sn:t.sorular.length}})}
+const turMod=t=>t.mod||(OYUN[t.oyun]||{}).mod||'takim';
+/* Bu turda cevap verenler: takım turunda takımlar, bireysel turda takımı olan oyuncular */
+const katilan=()=>S.mod==='birey'?oyuncular(players,teams):teams;
 function soruGonder(n){const t=tur();if(!t)return;const q=t.sorular[n-1];if(!q)return;clearTimeout(otoT);
  V.update({'state/faz':'soru','state/si':n,'state/qKey':'k'+Date.now().toString(36),'state/soru':OYUN[t.oyun].acik(q),'state/endsAt':0,'state/dur':0,'state/dogru':null,'state/aciklama':null,'state/dag':null})}
 function sureBaslat(){if(S.faz!=='soru'||S.endsAt>0)return;const s=S.sure||20;V.update({'state/endsAt':V.now()+s*1000,'state/dur':s})}
@@ -198,42 +204,44 @@ async function cevapAc(){clearTimeout(otoT);if(S.faz!=='soru')return;const t=tur
  const A=(await V.get('answers/'+k))||{},dag={};OYUN[t.oyun].secenek.forEach(o=>dag[o]=0);Object.values(A).forEach(c=>{if(c in dag)dag[c]++});
  await V.update({'state/faz':'acik','state/dogru':q.d,'state/aciklama':q.a||null,'state/dag':dag});
  if(!await V.tx('scored/'+k,c=>c?undefined:true))return;
- const u={};Object.keys(teams).forEach(id=>{const c=A[id]||'-',ok=c===q.d;u['results/'+k+'/'+id]={c,ok,p:ok?S.puan:0};if(ok)u['scores/'+id]=V.inc(S.puan)});
+ const u={},hedef=S.mod==='birey'?'pscores/':'scores/';Object.keys(katilan()).forEach(id=>{const c=A[id]||'-',ok=c===q.d;u['results/'+k+'/'+id]={c,ok,p:ok?S.puan:0};if(ok)u[hedef+id]=V.inc(S.puan)});
  if(Object.keys(u).length)V.update(u)}
 const skorGoster=()=>V.set('state/faz','skor');
 async function lobi(){if(S.faz==='soru'&&!await onay('Lobiye dönülsün mü?','Açık sorunun puanı verilmez.','Lobiye dön'))return;clearTimeout(otoT);V.update({'state':{faz:'lobi'}})}
 async function bitir(){if(!await onay('Gece bitsin mi?','Oyuncular ve büyük ekran final sıralamasını görür. Sonra yeniden lobiye dönebilirsin.','Geceyi bitir'))return;clearTimeout(otoT);V.update({'state/faz':'bitti','state/endsAt':0})}
-async function sifirla(){if(!await onay('Her şey sıfırlansın mı?','Bütün takımlar, cevaplar ve puanlar silinir. Program kalır. Bu geri alınamaz.','Sıfırla',true))return;clearTimeout(otoT);
- await V.update({teams:null,scores:null,answers:null,answered:null,results:null,scored:null,joins:null,sira0:null,state:{faz:'lobi'}});bildir('Sıfırlandı. Oyuncular yeniden katılabilir.')}
+async function sifirla(){if(!await onay('Her şey sıfırlansın mı?','Bütün oyuncular, takımlar, cevaplar ve puanlar silinir. Program kalır. Bu geri alınamaz.','Sıfırla',true))return;clearTimeout(otoT);
+ await V.update({teams:null,players:null,scores:null,pscores:null,answers:null,answered:null,results:null,scored:null,joins:null,sira0:null,psira0:null,state:{faz:'lobi'}});bildir('Sıfırlandı. Oyuncular yeniden katılabilir.')}
 
 /* ---- Canlı ekran ---- */
 function sonrakiTur(){const i=turNo();return i>=0?P[i+1]:P.find(t=>t.sorular&&t.sorular.length)}
 function btn(t,f,c='btn',ic){const b=el('button',c);if(ic)b.innerHTML=ikon(ic);b.append(t);b.onclick=f;return b}
-function ciz(){if($('#app').hidden)return;const t=tur(),g=OYUN[S.oyun]||OYUN.quiz,n=Object.keys(teams).length,cv=$('#cv'),f=S.faz||'lobi';
+function siraKart(baslik,liste,puan,altf){const c=el('div','card');c.append(el('h3','',baslik));const r=el('div','rows');r.style.marginTop='8px';const sr=siralar(liste,puan),ids=sirala(liste,puan);
+ ids.forEach(u=>{const w=el('div','row'),t=el('div','t');t.append(el('b','',adi(liste[u])));if(altf)t.append(el('span','',altf(u)));w.append(el('span','n',sr[u]),t,el('span','p',puan[u]||0));r.append(w)});
+ if(!ids.length)r.append(el('p','muted','Henüz kimse yok.'));c.append(r);return c}
+const takimAlt=u=>{const n=uyeler(players,u);return n.length+' kişi'+(n.length?': '+n.map(x=>x.ad).join(', '):'')},kisiAlt=u=>{const p=players[u];return p&&teams[p.tid]?teams[p.tid].name:''};
+function ciz(){if($('#app').hidden)return;const t=tur(),g=OYUN[S.oyun]||OYUN.quiz,cv=$('#cv'),f=S.faz||'lobi',by=S.mod==='birey',K=katilan(),n=Object.keys(K).length,ad=u=>adi(K[u]);
  document.documentElement.style.setProperty('--c',t&&!['lobi','bitti'].includes(f)?g.renk:'#e0b25a');
- const k=Object.keys(ans).filter(u=>teams[u]).length;
- $('#cb').textContent=f==='soru'||f==='acik'?k+'/'+n:n;$('#cs').textContent=f==='soru'||f==='acik'?'cevap':'takım';
- const tn=turNo()+1,tsay=P.length;
- const ust={lobi:['Lobi','Takımlar katılıyor'],giris:['Tur '+tn+' / '+tsay+' · '+g.ad,S.turAd||g.ad],soru:[(S.turAd||g.ad)+' · '+S.si+' / '+S.sn,S.endsAt>0?'Süre işliyor':'Soru gönderildi'],acik:[(S.turAd||g.ad)+' · '+S.si+' / '+S.sn,'Cevap açıldı'],skor:['Tur '+tn+' / '+tsay,'Skor tablosu'],bitti:['Gece bitti','Final sıralaması']}[f]||['',''];
+ const k=Object.keys(ans).filter(u=>K[u]).length,kisi=Object.keys(oyuncular(players,teams)).length;
+ $('#cb').textContent=f==='soru'||f==='acik'?k+'/'+n:f==='lobi'?kisi:Object.keys(teams).length;$('#cs').textContent=f==='soru'||f==='acik'?'cevap':f==='lobi'?'kişi':'takım';
+ const tn=turNo()+1,tsay=P.length,md=by?' · bireysel':'';
+ const ust={lobi:['Lobi',Object.keys(teams).length+' takım · '+kisi+' kişi'],giris:['Tur '+tn+' / '+tsay+' · '+g.ad+md,S.turAd||g.ad],soru:[(S.turAd||g.ad)+' · '+S.si+' / '+S.sn+md,S.endsAt>0?'Süre işliyor':'Soru gönderildi'],acik:[(S.turAd||g.ad)+' · '+S.si+' / '+S.sn+md,'Cevap açıldı'],skor:['Tur '+tn+' / '+tsay,by?'Bireysel sıralama':'Takım sıralaması'],bitti:['Gece bitti','Final sıralaması']}[f]||['',''];
  $('#sp').textContent=ust[0];$('#sh').textContent=ust[1];
  cv.replaceChildren();
- if(f==='lobi'||f==='bitti'||f==='skor'){
-  if(f==='lobi'){const c=el('div','card');c.append(el('h3','','Lobi açık'),el('p','muted','Oyuncular taverngames.com.tr/quiz adresinden '+(kod||'----')+' koduyla katılıyor.'));
-   const tl=el('div','tl');tl.style.marginTop='12px';const d=el('div');Object.values(teams).forEach(x=>d.append(el('span','',x.name)));tl.append(el('p','',n?n+' takım katıldı':'Henüz takım yok'),d);c.append(tl);cv.append(c);
-   if(!P.length){const e=el('div','card empty');e.innerHTML=ikon('liste');e.append(el('p','','Program boş. Önce Program sekmesinden bir tur ekle.'));cv.append(e)}}
-  else{const c=el('div','card');c.append(el('h3','',f==='bitti'?'Final sıralaması':'Genel sıralama'));const r=el('div','rows');r.style.marginTop='8px';const sr=siralar(teams,sc);
-   sirala(teams,sc).forEach(u=>{const w=el('div','row');w.append(el('span','n',sr[u]),Object.assign(el('div','t'),{innerHTML:''}),el('span','p',sc[u]||0));$('.t',w).append(el('b','',teams[u].name));r.append(w)});
-   if(!n)r.append(el('p','muted','Takım yok.'));c.append(r);cv.append(c)}}
+ if(f==='lobi'){const c=el('div','card');c.append(el('h3','','Lobi açık'),el('p','muted','Oyuncular taverngames.com.tr/quiz adresinden '+(kod||'----')+' koduyla katılıyor, sonra takımını seçiyor ya da kuruyor.'));
+  const tl=el('div','tl');tl.style.marginTop='12px';const d=el('div');Object.keys(teams).forEach(x=>d.append(el('span','',teams[x].name+' · '+uyeler(players,x).length)));tl.append(el('p','',Object.keys(teams).length?Object.keys(teams).length+' takım, '+kisi+' kişi':'Henüz takım yok'),d);c.append(tl);cv.append(c);
+  if(!P.length){const e=el('div','card empty');e.innerHTML=ikon('liste');e.append(el('p','','Program boş. Önce Program sekmesinden bir tur ekle.'));cv.append(e)}}
+ if(f==='skor')cv.append(by?siraKart('Bireysel sıralama',oyuncular(players,teams),psc,kisiAlt):siraKart('Takım sıralaması',teams,sc));
+ if(f==='bitti'){cv.append(siraKart('Final: takımlar',teams,sc));if(Object.keys(psc).length)cv.append(siraKart('Final: bireysel',oyuncular(players,teams),psc,kisiAlt))}
  if(f==='giris'&&t){const c=el('div','card');c.innerHTML='<div class="row r" style="--c:'+g.renk+';margin-bottom:10px"><span class="ic">'+ikon(g.ikon)+'</span><div class="t"><b></b><span></span></div></div>';
-  $('.t b',c).textContent=S.turAd;$('.t span',c).textContent=g.ad+' · '+S.sn+' soru · '+S.sure+' sn · '+S.puan+' puan';
-  const ol=el('ol','muted');ol.style.paddingLeft='20px';kuralMetni(S.oyun,S.puan).forEach(x=>ol.append(el('li','',x)));c.append(el('p','muted','Büyük ekranda ve telefonlarda kurallar görünüyor:'),ol);cv.append(c)}
+  $('.t b',c).textContent=S.turAd;$('.t span',c).textContent=g.ad+' · '+MOD_AD[S.mod||'takim']+' · '+S.sn+' soru · '+S.sure+' sn · '+S.puan+' puan';
+  const ol=el('ol','muted');ol.style.paddingLeft='20px';kuralMetni(S.oyun,S.puan,S.mod).forEach(x=>ol.append(el('li','',x)));c.append(el('p','muted','Büyük ekranda ve telefonlarda kurallar görünüyor:'),ol);cv.append(c)}
  if((f==='soru'||f==='acik')&&t){const q=t.sorular[S.si-1]||{},c=el('div','card');c.append(el('p','k','Soru '+S.si+' / '+S.sn),el('p','q',q.t||''));
-  const ops=el('div','ops'),say={};g.secenek.forEach(o=>say[o]=0);Object.keys(ans).forEach(u=>{if(teams[u]&&ans[u] in say)say[ans[u]]++});
+  const ops=el('div','ops'),say={};g.secenek.forEach(o=>say[o]=0);Object.keys(ans).forEach(u=>{if(K[u]&&ans[u] in say)say[ans[u]]++});
   if(g.tip==='dy')ops.style.gridTemplateColumns='1fr 1fr';
   g.secenek.forEach(o=>{const s=el('span',o===q.d?'ok':''),bar=el('i');bar.style.width=(k?say[o]/k*100:0)+'%';s.append(bar,el('b','',g.tip==='dy'?(o==='D'?'✓':'✗'):o),el('span','',g.tip==='dy'?SIK_AD[o]:q[o]),el('em','',say[o]));ops.append(s)});
   c.append(ops);if(q.a&&f==='acik')c.append(el('div','ac',q.a));cv.append(c);
-  const tl=el('div','card tl');if(f==='soru'){const w=Object.keys(teams).filter(u=>!ans[u]);tl.append(el('p','',w.length?'Cevap bekleniyor ('+w.length+')':'Herkes cevapladı'));const d=el('div');w.forEach(u=>d.append(el('span','',teams[u].name)));tl.append(d)}
-  else{const d=el('div'),dog=Object.keys(teams).filter(u=>ans[u]===q.d);tl.append(el('p','',dog.length+' takım bildi'));Object.keys(teams).forEach(u=>d.append(el('span',ans[u]===q.d?'y':'n',teams[u].name)));tl.append(d)}
+  const tl=el('div','card tl');if(f==='soru'){const w=Object.keys(K).filter(u=>!ans[u]);tl.append(el('p','',w.length?'Cevap bekleniyor ('+w.length+')':'Herkes cevapladı'));const d=el('div');w.forEach(u=>d.append(el('span','',ad(u))));tl.append(d)}
+  else{const d=el('div'),dog=Object.keys(K).filter(u=>ans[u]===q.d);tl.append(el('p','',dog.length+(by?' kişi':' takım')+' bildi'));Object.keys(K).forEach(u=>d.append(el('span',ans[u]===q.d?'y':'n',ad(u))));tl.append(d)}
   cv.append(tl)}
  eylem()}
 function eylem(){const f=S.faz||'lobi',bp=$('#bp'),bs=$('#bs'),t=tur(),nt=f==='lobi'||f==='bitti'?P.find(x=>x.sorular&&x.sorular.length):sonrakiTur();
@@ -252,27 +260,38 @@ function tik(){const f=S.faz,rg=$('#rg'),rb=$('#rb');if(!rg)return;
  else{rg.classList.remove('low');rg.style.setProperty('--p',f==='soru'?100:0);const g=OYUN[S.oyun];rb.innerHTML=ikon(f==='lobi'?'takim':f==='bitti'||f==='skor'?'kupa':f==='acik'?'ok':g?g.ikon:'quiz')}}
 
 /* ---- Takımlar ---- */
-function cizTakim(){const l=$('#tkl'),sr=siralar(teams,sc),ids=sirala(teams,sc);$('#tkh').textContent='Takımlar · '+ids.length;l.replaceChildren();
- if(!ids.length)l.append(Object.assign(el('div','card empty'),{innerHTML:ikon('takim')+'<p>Henüz takım yok. Oyuncular kodla katılınca burada görünür.</p>'}));
- ids.forEach(u=>{const r=el('button','row');r.style.cssText='width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit';r.append(el('span','n',sr[u]));const t=el('div','t');t.append(el('b','',teams[u].name));r.append(t,el('span','p',sc[u]||0));r.onclick=()=>takimMenu(u);l.append(r)})}
-function takimMenu(u){const d=el('div','dlg'),k=el('div');d.setAttribute('role','dialog');const kapa=()=>d.remove();d.onclick=x=>{if(x.target===d)kapa()};
- const i=el('input','inp');i.type='number';i.value=sc[u]||0;i.inputMode='numeric';
- const b=el('div','b'),kay=btn('Puanı kaydet',()=>{V.set('scores/'+u,parseInt(i.value)||0);kapa();bildir('Puan güncellendi.')},'btn p'),cik=btn('Takımı çıkar',async()=>{kapa();if(await onay(teams[u].name+' çıkarılsın mı?','Takım listeden ve skor tablosundan silinir.','Çıkar',true))V.update({['teams/'+u]:null,['scores/'+u]:null,['joins/'+u]:null})},'btn');
- b.append(cik,kay);k.append(el('h3','',teams[u].name),Object.assign(el('label','lbl','Toplam puan'),{}),i,b,btn('Vazgeç',kapa,'btn ghost'));d.append(k);document.body.append(d);i.focus();i.select()}
+function cizTakim(){const l=$('#tkl'),sr=siralar(teams,sc),ids=sirala(teams,sc),PL=oyuncular(players,teams),pids=sirala(PL,psc),psr=siralar(PL,psc);
+ $('#tkh').textContent='Takımlar · '+ids.length+' · '+pids.length+' kişi';l.replaceChildren();
+ if(!ids.length)l.append(Object.assign(el('div','card empty'),{innerHTML:ikon('takim')+'<p>Henüz takım yok. Oyuncular kodla katılıp takım kurunca burada görünür.</p>'}));
+ ids.forEach(u=>{const r=el('button','row');r.style.cssText='width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit';r.append(el('span','n',sr[u]));const t=el('div','t');t.append(el('b','',teams[u].name),el('span','',takimAlt(u)));r.append(t,el('span','p',sc[u]||0));r.onclick=()=>takimMenu(u);l.append(r)});
+ if(pids.length){l.append(Object.assign(el('h3','','Oyuncular · bireysel puan'),{style:'font-size:1.05rem;margin:10px 2px 0'}));
+  pids.forEach(u=>{const r=el('button','row');r.style.cssText='width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit';r.append(el('span','n',psr[u]));const t=el('div','t');t.append(el('b','',players[u].ad),el('span','',kisiAlt(u)));r.append(t,el('span','p',psc[u]||0));r.onclick=()=>kisiMenu(u);l.append(r)})}
+ const bos=Object.keys(players).filter(u=>!PL[u]);if(bos.length){l.append(el('p','muted','Takım seçmeyi bekleyen: '+bos.map(u=>players[u].ad).join(', ')))}}
+function pencere(baslik,ic){const d=el('div','dlg'),k=el('div');d.setAttribute('role','dialog');const kapa=()=>d.remove();d.onclick=x=>{if(x.target===d)kapa()};k.append(el('h3','',baslik),...ic(kapa),btn('Vazgeç',kapa,'btn ghost'));d.append(k);document.body.append(d);return kapa}
+function takimMenu(u){const i=el('input','inp');i.type='number';i.value=sc[u]||0;i.inputMode='numeric';const a=el('input','inp');a.value=teams[u].name;a.maxLength=24;
+ pencere(teams[u].name,kapa=>{const b=el('div','b');b.append(btn('Takımı çıkar',async()=>{kapa();if(!await onay(teams[u].name+' çıkarılsın mı?','Takım silinir; üyeleri takım seçimine döner. Kişisel puanları kalır.','Çıkar',true))return;
+   const m={['teams/'+u]:null,['scores/'+u]:null};uyeler(players,u).forEach(x=>m['players/'+x.u+'/tid']=null);V.update(m)},'btn'),
+  btn('Kaydet',()=>{V.update({['scores/'+u]:parseInt(i.value)||0,['teams/'+u+'/name']:a.value.trim()||teams[u].name});kapa();bildir('Kaydedildi.')},'btn p'));
+  return[el('label','lbl','Takım adı'),a,el('label','lbl','Takım puanı'),i,b]});i.focus();i.select()}
+function kisiMenu(u){const p=players[u],i=el('input','inp');i.type='number';i.value=psc[u]||0;i.inputMode='numeric';const s=el('select','inp');sirala(teams,{}).forEach(t=>s.append(new Option(teams[t].name,t)));s.value=p.tid;
+ pencere(p.ad,kapa=>{const b=el('div','b');b.append(btn('Oyuncuyu çıkar',async()=>{kapa();if(await onay(p.ad+' çıkarılsın mı?','Oyuncu ve kişisel puanı silinir; yeniden kodla katılabilir.','Çıkar',true))V.update({['players/'+u]:null,['pscores/'+u]:null,['joins/'+u]:null})},'btn'),
+  btn('Kaydet',()=>{V.update({['pscores/'+u]:parseInt(i.value)||0,['players/'+u+'/tid']:s.value});kapa();bildir('Kaydedildi.')},'btn p'));
+  return[el('label','lbl','Takımı'),s,el('label','lbl','Kişisel puan'),i,b]})}
 
 /* ---- Program ---- */
-function oyunSec(){const g=OYUN[$('#po').value];$('#pd').value=g.sure;$('#pp').value=g.puan;$('#psu').textContent=g.sutunlar.join(', ')}
+function oyunSec(){const g=OYUN[$('#po').value];$('#pm').value=g.mod||'takim';$('#pd').value=g.sure;$('#pp').value=g.puan;$('#psu').textContent=g.sutunlar.join(', ')}
 $('#sab').onclick=e=>{e.preventDefault();const o=$('#po').value,a=el('a');a.href=URL.createObjectURL(new Blob([sablonCsv(o)],{type:'text/csv'}));a.download='quiz-night-'+o+'-sablon.csv';a.click()};
 $('#pk').onclick=async()=>{const o=$('#po').value,g=OYUN[o],e=$('#perr'),link=$('#ps2').value.trim(),f=$('#pf').files[0];e.textContent='';
  if(!link&&!f)return e.textContent='Sheets linki yapıştır ya da CSV dosyası seç.';
  let metin;try{metin=f?await f.text():await sheetCsv(link)}catch(x){return e.textContent=x.message}
  const sorular=sorulariOku(o,metin);if(!sorular.length)return e.textContent='Geçerli soru bulunamadı. Sütunları kontrol et: '+g.sutunlar.join(', ');
- const t={id:'t'+Date.now().toString(36),oyun:o,ad:$('#pa').value.trim()||g.ad,sure:Math.min(180,Math.max(5,parseInt($('#pd').value)||g.sure)),puan:Math.max(1,parseInt($('#pp').value)||g.puan),link:f?'':link,sorular};
+ const t={id:'t'+Date.now().toString(36),oyun:o,ad:$('#pa').value.trim()||g.ad,mod:$('#pm').value,sure:Math.min(180,Math.max(5,parseInt($('#pd').value)||g.sure)),puan:Math.max(1,parseInt($('#pp').value)||g.puan),link:f?'':link,sorular};
  await V.set('program',[...P,t]);$('#pa').value='';$('#ps2').value='';$('#pf').value='';$('#ekle').open=false;bildir(sorular.length+' soru yüklendi.')};
 function cizProgram(){const l=$('#pl');l.replaceChildren();if(!P.length)l.append(Object.assign(el('div','card empty'),{innerHTML:ikon('liste')+'<p>Henüz tur yok. Aşağıdan ilk turu ekle.</p>'}));
  P.forEach((t,i)=>{const g=OYUN[t.oyun]||OYUN.quiz,canli=t.id===S.turId&&!['lobi','bitti'].includes(S.faz),r=el('div','row r'+(canli?' on':''));r.style.setProperty('--c',g.renk);
   r.innerHTML='<span class="n">'+(i+1)+'</span><span class="ic">'+ikon(g.ikon)+'</span><div class="t"><b></b><span></span></div>';$('.t b',r).textContent=t.ad;$('.t span',r).textContent=g.ad+' · '+(t.sorular||[]).length+' soru · '+t.sure+' sn';
   if(canli)r.append(el('span','tag l','Oynanıyor'));
+  const mb=el('button','tag '+(turMod(t)==='birey'?'w':'ok'),turMod(t)==='birey'?'Bireysel':'Takım');mb.style.cssText='border:0;cursor:pointer;min-height:30px';mb.title='Puanlama türünü değiştir';mb.onclick=()=>{if(canli)return bildir('Oynanan turun türü değiştirilemez.');const np=P.slice();np[i]={...t,mod:turMod(t)==='birey'?'takim':'birey'};V.set('program',np)};r.append(mb);
   const ib=(ic,f,lb,dis)=>{const b=el('button','ib');b.innerHTML=ikon(ic);b.setAttribute('aria-label',lb);b.title=lb;b.disabled=!!dis;b.onclick=f;return b};
   const ac=el('div','acts');ac.append(ib('yukari',()=>tasi(i,-1),'Yukarı taşı',i==0),ib('asagi',()=>tasi(i,1),'Aşağı taşı',i==P.length-1),ib('cop',()=>sil(i),'Turu sil',canli),Object.assign(btn('Başlat',()=>turBaslat(t.id),'btn sm','oyna'),{title:'Bu turu şimdi başlat'}));r.append(ac);
   const d=el('details');d.style.cssText='flex-basis:100%';const s=el('summary','hint','Soruları gör');s.style.cursor='pointer';const ql=el('div','ql');(t.sorular||[]).forEach((q,j)=>{const x=el('div');x.append(el('b','',(j+1)+'.'),q.t+' → '+(g.tip==='dy'?SIK_AD[q.d]:q.d+') '+q[q.d]));ql.append(x)});

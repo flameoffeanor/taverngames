@@ -1,6 +1,8 @@
 # Quiz Night oyun listesi ve "nasıl oynanır" sayfalarını üretir.
 # Oyun eklemek / çıkarmak / metin değiştirmek için OYUNLAR listesini düzenle, sonra:
 #   python scripts/build_oyunlar.py
+# Şimdilik gizli (Burak, 15 Aralık 2026): sitede bağlantı yok, sitemap'te yok, sayfalar noindex.
+# Oyunlar belirlenince yeniden açılacak.
 # Çıktı: quiz/oyunlar/index.html ve quiz/oyunlar/<slug>/index.html
 import html, json, os, re, shutil
 
@@ -142,7 +144,7 @@ def ik(n, c='i'):
 e = html.escape
 
 HEAD = '''<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/png" href="/favicon.png"><link rel="icon" href="/favicon.ico" sizes="48x48">
-<title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="https://taverngames.com.tr{url}">
+<meta name="robots" content="noindex"><title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="https://taverngames.com.tr{url}">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="https://taverngames.com.tr{url}"><meta property="og:image" content="https://taverngames.com.tr/assets/og.jpg"><meta property="og:type" content="website"><meta property="og:locale" content="tr_TR">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Texturina:opsz,wght@12..72,500;12..72,700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/site.css?v={v}"><link rel="stylesheet" href="/quiz/oyunlar/oyunlar.css?v={v}"><script src="/nav.js" defer></script>

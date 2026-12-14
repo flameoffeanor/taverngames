@@ -52,7 +52,9 @@ const taze=()=>{try{T=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}};
 /* Canlıdaki Firebase kurallarının yerel taklidi: hatalı kod ve süresi geçmiş cevap reddedilir */
 function kural(p,v){const k=parca(p),red=()=>{const e=new Error('PERMISSION_DENIED');e.code='PERMISSION_DENIED';throw e};
  if(k[0]=='joins'&&v!=null&&String(v)!==String(oku('priv/kod')))red();
- if((k[0]=='answers'||k[0]=='answered')&&k.length==3){const s=oku('state')||{};if(s.qKey!==k[1]||s.faz!=='soru'||!(s.endsAt>0)||Date.now()>s.endsAt+1500||!oku('teams/'+k[2]))red()}}
+ if(k[0]=='players'&&v!=null&&String(oku('joins/'+k[1]))!==String(oku('priv/kod')))red();
+ if((k[0]=='answers'||k[0]=='answered')&&k.length==3){const s=oku('state')||{};if(s.qKey!==k[1]||s.faz!=='soru'||!(s.endsAt>0)||Date.now()>s.endsAt+1500)red();
+  if(s.mod==='birey'?!oku('players/'+k[2]):!oku('teams/'+k[2]))red()}}
 let uid=sessionStorage.getItem('qn_uid');if(!uid){uid='y'+Math.random().toString(36).slice(2,10);sessionStorage.setItem('qn_uid',uid)}
 const rozet=()=>{if(document.body){const d=document.createElement('div');d.className='yerel';d.textContent='Yerel deneme modu';document.body.append(d)}};
 document.readyState=='loading'?addEventListener('DOMContentLoaded',rozet):rozet();
@@ -75,7 +77,12 @@ return{yerel:true,
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 function kalan(s){return s&&s.endsAt>0?Math.max(0,Math.ceil((s.endsAt-V.now())/1000)):null}
-function sirala(teams,sc){return Object.keys(teams||{}).sort((a,b)=>((sc||{})[b]||0)-((sc||{})[a]||0)||String(teams[a].name).localeCompare(teams[b].name,'tr'))}
+/* teams ya da players: {id:{name|ad}} */
+const adi=x=>x?(x.name||x.ad||''):'';
+function sirala(teams,sc){return Object.keys(teams||{}).sort((a,b)=>((sc||{})[b]||0)-((sc||{})[a]||0)||String(adi(teams[a])).localeCompare(adi(teams[b]),'tr'))}
+/* Takımı olan oyuncular */
+function oyuncular(players,teams){const r={};Object.entries(players||{}).forEach(([u,p])=>{if(p&&p.tid&&teams&&teams[p.tid])r[u]=p});return r}
+function uyeler(players,tid){return Object.entries(players||{}).filter(([,p])=>p&&p.tid===tid).map(([u,p])=>({u,ad:p.ad}))}
 /* Eşit puan aynı sıra */
 function siralar(teams,sc){const ids=sirala(teams,sc),r={};let son=null,s=0;ids.forEach((u,i)=>{const p=(sc||{})[u]||0;if(p!==son){s=i+1;son=p}r[u]=s});return r}
 function onay(baslik,metin,evet='Evet',tehlike=false){return new Promise(ok=>{const d=el('div','dlg'),k=el('div');d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
