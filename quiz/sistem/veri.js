@@ -8,8 +8,11 @@ const YEREL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!/[?&]firebase
 const KOK='qn';
 
 if(!YEREL){
- firebase.initializeApp({apiKey:"AIzaSyDtHAhzYNDf7PHrj-48EelC6OQtp3pkv4E",authDomain:"tavern-quiz.firebaseapp.com",databaseURL:"https://tavern-quiz-default-rtdb.europe-west1.firebasedatabase.app",projectId:"tavern-quiz",appId:"1:280835700622:web:043d61c02d689de87056df"});
- const db=firebase.database(),auth=firebase.auth();let off=0;
+ /* Oyuncu sayfası (<script data-rol="oyuncu">) ayrı adlı bir Firebase uygulaması kullanır: oturumu moderatör girişinden bağımsızdır,
+    aynı tarayıcıda moderatör girişi açıkken de oyuncu olarak katılınabilir. */
+ const ROL=(document.currentScript&&document.currentScript.dataset.rol)||'';
+ const app=firebase.initializeApp({apiKey:"AIzaSyDtHAhzYNDf7PHrj-48EelC6OQtp3pkv4E",authDomain:"tavern-quiz.firebaseapp.com",databaseURL:"https://tavern-quiz-default-rtdb.europe-west1.firebasedatabase.app",projectId:"tavern-quiz",appId:"1:280835700622:web:043d61c02d689de87056df"},ROL==='oyuncu'?'oyuncu':undefined);
+ const db=app.database(),auth=app.auth();let off=0;
  db.ref('.info/serverTimeOffset').on('value',s=>off=s.val()||0);
  const r=p=>db.ref(KOK+(p?'/'+p:''));
  return{yerel:false,
