@@ -100,9 +100,9 @@ details summary{cursor:pointer;font-weight:700}
 .rest img{width:100%;height:22vh;object-fit:contain;border-radius:12px;background:#0003}
 .rest figcaption{font-weight:700}
 .empty{display:grid;place-content:center;text-align:center;font-size:28px}
-.pose{justify-items:center}
+.pose{justify-items:center;grid-template-columns:100%}
 .emo{font-size:min(42vh,30vw);line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
-.refimg{max-height:calc(100dvh - 330px);max-width:100%;border-radius:22px;border:6px solid var(--gold)}
+.refimg{height:calc(100dvh - 330px);width:min(100%,calc((100dvh - 330px)*1.4));object-fit:contain;background:#0005;border-radius:22px;border:6px solid var(--gold)}
 .ref img,.refcard{border:4px dashed var(--gold)}
 .refcard{width:100%;height:var(--ih,22vh);display:grid;place-items:center;text-align:center;padding:12px;border-radius:14px;font-family:"Baloo 2";font-weight:800;font-size:clamp(20px,2.4vw,40px);line-height:1.1;background:#0003}
 .refcard.emo-s{font-size:min(16vh,9vw);font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
@@ -149,8 +149,8 @@ details summary{cursor:pointer;font-weight:700}
 .camwrap{position:relative;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:3/4;height:min(50vh,110vw);justify-self:center}
 .pref{display:grid;gap:4px;justify-items:center;text-align:center}
 .pemo{font-size:88px;line-height:1;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
-.pimg{max-height:26vh;max-width:100%;border-radius:14px;border:3px solid var(--gold)}
-#ps-vote .pref .pemo{font-size:56px}#ps-vote .pimg{max-height:16vh}#ps-vote .prompt{font-size:22px}
+.pimg{height:26vh;width:min(100%,36vh);object-fit:contain;background:#0005;border-radius:14px;border:3px solid var(--gold)}
+#ps-vote .pref .pemo{font-size:56px}#ps-vote .pimg{height:16vh;width:min(100%,22vh)}#ps-vote .prompt{font-size:22px}
 .camwrap video{width:100%;height:100%;object-fit:cover;display:block}
 .mirror{transform:scaleX(-1)}
 .count{position:absolute;inset:0;display:grid;place-items:center;font-family:"Baloo 2";font-weight:800;font-size:140px;color:#fff;text-shadow:0 4px 20px #000a}
@@ -258,7 +258,7 @@ const POSES=[
 const EMOJIS=['🤨','😬','🥴','🤪','😱','🤔','🫣','🤫','🧐','😏','😤','🥺','🤯','😴','🤢','🤓','😎','🥸','😇','🤭','🫡','🤠','🙄','😳','😜','🤑','😈','🤥','🫠','😵‍💫','🤌','🤦','🙈','🤡','😮‍💨','🥶','🥵','🤤','😒','🫢'];
 /* yüklenen resimler tarayıcıda saklanır (IndexedDB) */
 const DB={db:null,
-  open(){return new Promise(r=>{try{const q=indexedDB.open('pozver',2);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains('img'))d.createObjectStore('img',{keyPath:'id'});if(!d.objectStoreNames.contains('kolaj'))d.createObjectStore('kolaj',{keyPath:'round'})};q.onsuccess=()=>{this.db=q.result;this.db.onversionchange=()=>this.db.close();r()};q.onerror=q.onblocked=()=>r()}catch(e){r()}})},
+  open(){return new Promise(r=>{try{const q=indexedDB.open('pozver',3);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains('img'))d.createObjectStore('img',{keyPath:'id'});if(!d.objectStoreNames.contains('kolaj'))d.createObjectStore('kolaj',{keyPath:'round'});if(!d.objectStoreNames.contains('ayar'))d.createObjectStore('ayar',{keyPath:'id'})};q.onsuccess=()=>{this.db=q.result;this.db.onversionchange=()=>this.db.close();r()};q.onerror=q.onblocked=()=>r()}catch(e){r()}})},
   all(t='img'){return new Promise(r=>{try{const q=this.db.transaction(t).objectStore(t).getAll();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])}catch(e){r([])}})},
   put(o,t='img'){try{this.db.transaction(t,'readwrite').objectStore(t).put(o)}catch(e){}},
   clear(t){try{this.db.transaction(t,'readwrite').objectStore(t).clear()}catch(e){}},
@@ -280,7 +280,7 @@ const fanfare=()=>[523,659,784,1046].forEach((f,i)=>beep(f,.22,i*.13));
    ANA EKRAN (HOST)
    ========================================================= */
 const DEMO=!!window.POZ_DEMO;
-const H={code:'',token:'',restored:false,idTry:0,noSave:DEMO,note:'',peer:null,players:new Map(),phase:'lobby',prompt:null,pub:null,deadline:0,photos:{},thumbs:{},votes:{},order:[],used:new Set(),round:0,last:null,busy:false,msg:'',lastLeft:null,images:[],setOpen:false,collages:[],collageNow:null};
+const H={dir:null,dirOk:false,dirBad:[],syncing:false,code:'',token:'',restored:false,idTry:0,noSave:DEMO,note:'',peer:null,players:new Map(),phase:'lobby',prompt:null,pub:null,deadline:0,photos:{},thumbs:{},votes:{},order:[],used:new Set(),round:0,last:null,busy:false,msg:'',lastLeft:null,images:[],setOpen:false,collages:[],collageNow:null};
 const SET=Object.assign({pose:30,vote:25,custom:'',onlyCustom:false,mText:true,mEmoji:true,mImg:true},store.get('pozSet',{}));
 
 async function startHost(){
@@ -296,7 +296,11 @@ async function startHost(){
   await DB.open();H.images=await DB.all();
   if(H.restored)H.collages=[...(await DB.all('kolaj')).filter(c=>c.round<=H.round&&!H.collages.some(x=>x.round===c.round)),...H.collages];
   else if(!H.noSave)DB.clear('kolaj');
-  renderCtl();
+  if(!DEMO&&window.showDirectoryPicker){
+    H.dir=(await DB.all('ayar')).find(o=>o.id==='klasor')?.h||null;
+    addEventListener('focus',syncFolder);
+  }
+  renderCtl();syncFolder();
   addEventListener('dragover',e=>e.preventDefault());
   addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer?.files?.length)addImages(e.dataTransfer.files)});
 }
@@ -325,17 +329,59 @@ function newGame(){
   if(!H.noSave)DB.clear('kolaj');
   saveGame();broadcast();renderHost();
 }
+/* resim kendi oranında kalır, uzun kenarı en çok 900 px JPEG olur (~20-130 KB); gösterildiği alan CSS'te sabittir */
+const MAXPX=900;
+async function kucult(file){
+  const b=await createImageBitmap(file),k=Math.min(1,MAXPX/Math.max(b.width,b.height)),c=document.createElement('canvas');
+  c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const x=c.getContext('2d');
+  x.imageSmoothingQuality='high';x.fillStyle='#24102b';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);b.close();
+  return c.toDataURL('image/jpeg',.78);
+}
 async function addImages(files){
   for(const f of files){
     if(!f.type.startsWith('image/'))continue;
-    try{
-      const b=await createImageBitmap(f),k=Math.min(1,1400/Math.max(b.width,b.height)),c=document.createElement('canvas');
-      c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);
-      const o={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),src:c.toDataURL('image/jpeg',.85)};
-      H.images.push(o);DB.put(o);
-    }catch(e){}
+    try{const o={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),src:await kucult(f)};H.images.push(o);DB.put(o)}catch(e){}
   }
   H.setOpen=true;if(H.phase==='lobby')renderCtl();
+}
+/* resim klasörü: bir kez seçilir, sonra klasöre atılan/silinen resimler kendiliğinden eşitlenir.
+   Küçültülmüş kopyalar IndexedDB'de durur (id 'f:ad:boyut:tarih'), klasör izni olmasa da oyunda kullanılır. */
+const folderState=async()=>{try{return H.dir?await H.dir.queryPermission({mode:'read'}):''}catch(e){return 'prompt'}};
+async function pickFolder(){
+  try{
+    if(H.dir&&!H.dirOk){H.dirOk=await H.dir.requestPermission({mode:'read'})==='granted';if(!H.dirOk)return}
+    else{H.dir=await showDirectoryPicker({id:'pozver',mode:'read'});H.dirOk=true;DB.put({id:'klasor',h:H.dir},'ayar')}
+  }catch(e){return}
+  H.setOpen=true;await syncFolder();
+}
+async function syncFolder(){
+  if(!H.dir||H.syncing)return;
+  H.syncing=true;
+  try{
+    H.dirOk=await folderState()==='granted';
+    if(H.dirOk){
+      const have=new Map(H.images.map(i=>[i.id,i])),seen=new Set(),bad=[];let yeni=0;
+      for await(const h of H.dir.values()){
+        if(h.kind!=='file'||!/\.(jpe?g|jfif|png|webp|gif|bmp|avif|heic|heif)$/i.test(h.name))continue;
+        let f;try{f=await h.getFile()}catch(e){continue}
+        const id=`f:${f.name}:${f.size}:${f.lastModified}`;seen.add(id);
+        if(have.has(id))continue;
+        try{const o={id,src:await kucult(f)};H.images.push(o);DB.put(o);yeni++}catch(e){bad.push(f.name)}
+      }
+      const gone=H.images.filter(i=>i.id.startsWith('f:')&&!seen.has(i.id));
+      for(const i of gone)DB.del(i.id);
+      if(gone.length)H.images=H.images.filter(i=>!gone.includes(i));
+      H.dirBad=bad;
+      if(!yeni&&!gone.length&&!H.setOpen)return;
+    }
+  }catch(e){H.dirOk=false}
+  finally{H.syncing=false;if(H.phase==='lobby'&&document.activeElement?.id!=='sCustom')renderCtl()}
+}
+function folderInfo(){
+  if(!window.showDirectoryPicker)return '<span class="mute">Klasörden okuma için ana ekranı bilgisayarda Chrome ya da Edge ile aç.</span>';
+  const n=H.images.filter(i=>i.id.startsWith('f:')).length;
+  const t=!H.dir?'Resim klasörü seç':H.dirOk?'Başka klasör seç':'Klasördeki yenileri al';
+  return `<button class="ghost" id="cDir">${t}</button> <span class="mute">${H.dir?`${esc(H.dir.name)}: ${n} resim. ${H.dirOk?'Klasöre attığın yeni resimler kendiliğinden gelir.':'Eski resimler hazır, yenileri için düğmeye bas.'}`:'Klasördeki bütün resimler havuza girer.'}</span>${H.dirBad?.length?`<p class="note">Açılamayan dosya: ${esc(H.dirBad.join(', '))}. JPG ya da PNG olarak kaydet.</p>`:''}`;
 }
 function openHostPeer(){
   if(!H.code){H.code=newCode();H.token=Math.random().toString(36).slice(2)+Date.now().toString(36)}
@@ -595,8 +641,9 @@ function renderCtl(){
         <label><input type="checkbox" id="mEmoji" ${SET.mEmoji?'checked':''}> Emoji taklidi</label>
         <label><input type="checkbox" id="mImg" ${SET.mImg?'checked':''}> Resim taklidi</label>
       </div>
-      <div class="full"><label class="upl">Taklit resmi ekle (ya da resimleri pencereye sürükle)<input type="file" id="sImg" accept="image/*" multiple></label>
-        <div class="imgs">${H.images.map(i=>`<button class="ith" data-id="${esc(i.id)}" title="Sil"><img src="${esc(i.src)}" alt=""><span>×</span></button>`).join('')}</div></div>
+      ${DEMO?'':`<div class="full">${folderInfo()}</div>`}
+      <div class="full"><label class="upl">Tek tek resim ekle (ya da resimleri pencereye sürükle)<input type="file" id="sImg" accept="image/*" multiple></label>
+        <div class="imgs">${H.images.map(i=>i.id.startsWith('f:')?`<span class="ith" title="${esc(i.id.slice(2).replace(/:\d+:\d+$/,''))}"><img src="${esc(i.src)}" alt=""></span>`:`<button class="ith" data-id="${esc(i.id)}" title="Sil"><img src="${esc(i.src)}" alt=""><span>×</span></button>`).join('')}</div></div>
       <label>Poz süresi<select id="sPose">${[20,30,45,60,90].map(v=>`<option value="${v}" ${v==SET.pose?'selected':''}>${v} sn</option>`).join('')}</select></label>
       <label>Oylama süresi<select id="sVote">${[15,25,40,60].map(v=>`<option value="${v}" ${v==SET.vote?'selected':''}>${v} sn</option>`).join('')}</select></label>
       <label class="full">Kendi pozların (her satıra bir tane)<textarea id="sCustom" rows="4">${esc(SET.custom)}</textarea></label>
@@ -604,6 +651,7 @@ function renderCtl(){
     </div></details>${H.round||H.players.size?'<button class="ghost" id="cReset">Yeni oyun (puanları sıfırla)</button>':''}${fs}`;
     if($('cReset'))$('cReset').onclick=e=>{const b=e.currentTarget;if(b.dataset.ok){newGame();return}b.dataset.ok=1;b.textContent='Emin misin? Puanlar ve kolajlar silinir';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Yeni oyun (puanları sıfırla)'}},4000)};
     $('cStart').onclick=()=>startPose();
+    if($('cDir'))$('cDir').onclick=pickFolder;
     $('sPose').onchange=e=>{SET.pose=+e.target.value;saveSet()};
     $('sVote').onchange=e=>{SET.vote=+e.target.value;saveSet()};
     $('sCustom').oninput=e=>{SET.custom=e.target.value;saveSet()};
@@ -611,7 +659,7 @@ function renderCtl(){
     for(const k of ['mText','mEmoji','mImg'])$(k).onchange=e=>{SET[k]=e.target.checked;saveSet()};
     $('sDet').ontoggle=e=>{H.setOpen=e.target.open};
     $('sImg').onchange=e=>{addImages([...e.target.files]);e.target.value=''};
-    document.querySelector('.imgs').onclick=e=>{const b=e.target.closest('.ith');if(!b)return;const id=b.dataset.id;H.images=H.images.filter(i=>i.id!==id);DB.del(id);renderCtl()};
+    document.querySelector('.imgs').onclick=e=>{const b=e.target.closest('button.ith');if(!b)return;const id=b.dataset.id;H.images=H.images.filter(i=>i.id!==id);DB.del(id);renderCtl()};
   }else if(H.phase==='pose'){
     c.innerHTML=`<button class="ghost" id="cSkip">Başka poz</button><button id="cEnd">Süreyi bitir, oylamaya geç</button>${fs}`;
     $('cSkip').onclick=()=>startPose(false);
